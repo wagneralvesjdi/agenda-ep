@@ -264,8 +264,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.8',APP_DATE='10/12/2026';
-const CHANGES=[['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.9',APP_DATE='10/12/2026';
+const CHANGES=[['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -700,7 +700,8 @@ function edit(id,isNew){
  <div class="g2 onlyT"><label class="f" for="fh">Horas estimadas<input id="fh" type="number" min="0.5" step="0.5" value="${t?t.h:4}"></label>
  <label class="f" for="fx">Status<select id="fx">${[['ni','Não iniciada'],['ea','Em andamento'],['ok','Concluída']].map(([v,l])=>`<option value="${v}" ${(t?t.st:'ni')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="g2"><label class="f onlyT" for="fj">Projeto<select id="fj">${PJ.map(x=>`<option ${t&&t.proj===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" for="fy">Tipo de atividade<select id="fy">${TIPOS.map(([k,l])=>`<option value="${k}" ${(t?t.tipo:'proj')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
- <div class="onlyE" hidden><div class="g2"><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="14:00"></label><label class="f" for="ee">Até<input id="ee" type="time" value="15:00"></label></div></div>
+ <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="14:00"></label><label class="f" for="ee">Até<input id="ee" type="time" value="15:00"></label></div>
+ <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Toda semana</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${p.id===st.me?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div></div>
  <div class="ft">${t?`<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button><button type="button" class="b" data-log="${t.id}">Apontar horas</button>`:''}<button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
  let kind='task';
@@ -710,7 +711,11 @@ function edit(id,isNew){
  f.onsubmit=e=>{e.preventDefault();const v=x=>$(x).value.trim();if(!v('ft'))return;
   if(kind==='ev'){const who=[...f.querySelectorAll('.ck input:checked')].map(i=>i.value);const s=toM(v('es')||'14:00'),en=toM(v('ee')||'15:00');
    if(!who.length||en<=s){toast('Escolha participantes e um horário válido');return}
-   st.ev.push({id:uid('e'),d:v('ed')||TODAY,s,e:en,t:v('ft'),who,src:'app',tipo:v('fy')});toast('Compromisso criado')}
+   const d0=v('ed')||TODAY,rp=v('er'),base={s,e:en,t:v('ft'),who,src:'app',tipo:v('fy')};
+   if(rp==='n'){st.ev.push({id:uid('e'),d:d0,...base});toast('Compromisso criado')}
+   else{const until=v('eu')||add(d0,90),rec=uid('r');let n=0;
+    for(let d=d0;d<=until&&n<260;d=add(d,1)){if(rp==='du'?work(d):dow(d)===dow(d0)){st.ev.push({id:uid('e'),d,rec,...base});n++}}
+    if(!n){toast('Nenhum dia útil nesse período');return}toast(`${n} compromissos criados até ${br(until)}`)}}
   else{const o=t||{id:uid('t'),sl:[],dep:null};const np=v('fp');if(t&&t.p!==np)o.sl=[];
    Object.assign(o,{t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:v('fx'),proj:v('fj'),tipo:v('fy')});o.done=o.st==='ok'?(o.done||TODAY):null;
    if(!t)st.tasks.push(o);toast(t?'Tarefa atualizada':'Tarefa criada · use “Planejar” para reservar horário')}
@@ -722,13 +727,14 @@ function editEv(id){
  const e=st.ev.find(x=>x.id===id);if(!e)return;const f=$('frm');
  f.innerHTML=`<h2>Editar compromisso</h2>
  <label class="f" for="et">Título<input id="et" required value="${esc(e.t)}"></label>
- <div class="g2"><label class="f" for="ed">Data<input id="ed" type="date" value="${e.d}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="${hm(e.s)}"></label><label class="f" for="ee">Até<input id="ee" type="time" value="${hm(e.e)}"></label></div></div>
+ <label class="f" for="ed">Data<input id="ed" type="date" value="${e.d}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="${hm(e.s)}"></label><label class="f" for="ee">Até<input id="ee" type="time" value="${hm(e.e)}"></label></div>
  <label class="f" for="ey">Tipo de atividade<select id="ey">${TIPOS.map(([k,l])=>`<option value="${k}" ${(e.tipo||'reu')===k?'selected':''}>${l}</option>`).join('')}</select></label>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${e.who.includes(p.id)?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div>
- ${e.rec?'<p class="meta">Compromisso recorrente: a mudança vale só para este dia.</p>':''}
- <div class="ft"><button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
+ ${e.rec?'<p class="meta">Compromisso que se repete: salvar muda só este dia.</p>':''}
+ <div class="ft" style="flex-wrap:wrap">${e.rec?'<button type="button" class="b" data-delrec="1" style="color:var(--red)">Excluir este e os próximos</button>':''}<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
  f.onclick=ev=>{if(ev.target.closest('[data-x]'))$('dlg').close();
-  if(ev.target.closest('[data-del]')){st.ev=st.ev.filter(x=>x!==e);save();$('dlg').close();render();toast('Compromisso excluído')}};
+  if(ev.target.closest('[data-del]')){st.ev=st.ev.filter(x=>x!==e);save();$('dlg').close();render();toast('Compromisso excluído')}
+  if(ev.target.closest('[data-delrec]')&&confirm('Excluir este compromisso e todos os próximos da série?')){const n0=st.ev.length;st.ev=st.ev.filter(x=>!(x.rec===e.rec&&x.d>=e.d));save();$('dlg').close();render();toast(`${n0-st.ev.length} compromissos excluídos`)}};
  f.onsubmit=ev=>{ev.preventDefault();const who=[...f.querySelectorAll('.ck input:checked')].map(i=>i.value);const s=toM($('es').value||'08:00'),en=toM($('ee').value||'09:00');
   if(!$('et').value.trim()||!who.length||en<=s){toast('Preencha título, participantes e um horário válido');return}
   Object.assign(e,{t:$('et').value.trim(),d:$('ed').value||e.d,s,e:en,who,tipo:$('ey').value});save();$('dlg').close();render();toast(`Compromisso remarcado: ${br(e.d)} ${hm(s)}`)};
