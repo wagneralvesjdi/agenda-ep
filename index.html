@@ -289,8 +289,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.15',APP_DATE='11/12/2026';
-const CHANGES=[['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.16',APP_DATE='11/12/2026';
+const CHANGES=[['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -399,19 +399,29 @@ const ACT={tirar:'Tirar dos compromissos',caber:'Prazo em que cabe',ignorar:'Ign
 const chip=pr=>`<span class="chip c${pr}">P${pr}</span>`;
 const avat=(id,sz=30)=>{const p=pp(id);return `<span class="av" style="background:${p.c};width:${sz}px;height:${sz}px">${p.id}</span>`};
 const cfTasks=new Set();
+const canEnd=a=>{const t=tk(a.tid);return ADM()||st.me===a.by||(t&&st.me===t.p)};
+function endAlert(id){const a=st.alerts.find(x=>x.id===id),t=a&&tk(a.tid);if(!a)return;const f=$('frm');
+ f.innerHTML=`<h2>Encerrar alerta P1</h2><p><b>${esc(t?t.t:'')}</b></p><p class="meta">O alerta sai do topo do app de todo o time. Quem encerra e o horário ficam registrados.</p>
+ <div class="ft" style="flex-wrap:wrap"><button type="button" class="b" data-x="1">Cancelar</button><button type="button" class="b" data-ae="so">Só tirar o alerta</button><button type="button" class="b pri" data-ae="ok">Resolvido · concluir tarefa</button></div>`;
+ f.onsubmit=e=>e.preventDefault();
+ f.onclick=e=>{if(e.target.closest('[data-x]'))return $('dlg').close();const k=e.target.closest('[data-ae]');if(!k)return;
+  a.fim=Date.now();a.fimBy=st.me;a.fimAt=st.now;
+  if(k.dataset.ae==='ok'&&t){t.st='ok';t.done=TODAY}
+  save();$('dlg').close();render();toast(k.dataset.ae==='ok'?'Alerta encerrado e tarefa concluída':'Alerta encerrado · a tarefa continua aberta')};
+ $('dlg').showModal()}
 const APPURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
 const waP1=a=>{const t=tk(a.tid);if(!t)return'#';const txt=`🚨 *ALERTA P1 ACIONADO*\n${t.t}\nMotivo: ${a.why}\nResponsável: ${pp(t.p).n}\nAcionado por ${pp(a.by).n} às ${hm(a.at)} (${br(a.d||TODAY)})\nDê “Ciente” no app${APPURL()?': '+APPURL():'.'}`;return 'https://wa.me/?text='+encodeURIComponent(txt)};
 const waBtn=(a,cls)=>`<a class="${cls}" href="${waP1(a)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Avisar no WhatsApp</a>`;
 
 function andon(){
- return st.alerts.map(a=>{const t=tk(a.tid);if(!t||t.st==='ok')return '';
+ return st.alerts.map(a=>{const t=tk(a.tid);if(!t||t.st==='ok'||a.fim)return '';
   const by=pp(a.by),rec=PEOPLE.filter(p=>p.id!==a.by),acked=!!a.acks[st.me]||st.me===a.by;
   const mins=LIVE&&a.ts?Math.max(0,Math.floor((Date.now()-a.ts)/6e4)):a.mins;const ownerOk=!!a.acks[t.p];const late=!ownerOk&&mins>=15;
   const who=rec.map(p=>`<span title="${esc(p.n)}" style="opacity:${a.acks[p.id]?1:.35}">${avat(p.id,24)}</span>`).join(' ');
   return `<div class="andon ${acked?'ok':''}"><span class="lamp" style="${acked?'background:var(--red);box-shadow:none;animation:none':''}"></span>
   <div class="tx"><b>P1 · ${esc(t.t)}</b><div style="font-size:14px">${esc(a.why)} · acionada por ${esc(by.n)} às ${hm(a.at)} · responsável ${esc(pp(t.p).n)} · há ${mins<120?mins+' min':Math.floor(mins/60)+' h'}${a.d&&a.d!==TODAY?' ('+br(a.d)+')':''}</div>
   <div style="font-size:14px;margin-top:4px">Ciente: ${Object.keys(a.acks).length}/${rec.length} &nbsp;${who}${late?` · <b>escalado para ${esc(pp('MS').n)}</b> (responsável sem ciente há 15 min)`:''}</div></div>
-  ${acked?'':`<button class="b w" data-ack="${a.id}">Ciente</button>`}${waBtn(a,'b sm" style="background:transparent;color:inherit;border-color:currentColor;text-decoration:none')}${LIVE?'':`<button class="b sm" data-tick="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">+15 min</button>`}</div>`}).join('');
+  ${acked?'':`<button class="b w" data-ack="${a.id}">Ciente</button>`}${waBtn(a,'b sm" style="background:transparent;color:inherit;border-color:currentColor;text-decoration:none')}${canEnd(a)?`<button class="b sm" data-aend="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">Encerrar alerta</button>`:''}${LIVE?'':`<button class="b sm" data-tick="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">+15 min</button>`}</div>`}).join('');
 }
 
 // ---------- Sugestões de tarefa: quem não é administrador sugere; o responsável aceita ou recusa
@@ -873,6 +883,7 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-tab]')){st.tab=x.dataset.tab;if(st.tab!=='agenda'&&!['me','all'].includes(st.view))st.view='me';save();render();scrollTo(0,0)}
  else if(x=g('[data-go]')){st.tab=x.dataset.go;render()}
  else if(x=g('[data-ack]')){const a=st.alerts.find(a=>a.id===x.dataset.ack);a.acks[st.me]=st.now;save();render();toast(`Ciente registrado às ${hm(st.now)}`)}
+ else if(x=g('[data-aend]'))endAlert(x.dataset.aend);
  else if(x=g('[data-tick]')){const a=st.alerts.find(a=>a.id===x.dataset.tick);a.mins+=15;st.now+=15;save();render()}
  else if(x=g('[data-plan]'))plan(x.dataset.plan);
  else if(x=g('[data-new]'))edit(null,true);
