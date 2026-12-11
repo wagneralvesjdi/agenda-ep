@@ -861,8 +861,10 @@ document.addEventListener('change',e=>{if(e.target.id==='er'&&$('eu'))$('eu').va
 // ---------- Banco de dados compartilhado (Firebase). Só roda no site publicado com firebase-config.js preenchido.
 const Sync=(()=>{
  const V='10.12.2',CDN=`https://www.gstatic.com/firebasejs/${V}/`;
- const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos',exp:'expediente'};
- let expOff=false,fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
+ const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos'};
+ // o expediente vai junto na coleção 'grupos' (docs 'exp-<id>' com exp:1), que as regras já liberam
+ const rows=k=>k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d}))];
+ let fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
  const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v??null);
  const clean=x=>JSON.parse(JSON.stringify(x));
  const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$('dlg').open)render();else later()},120)};
@@ -926,23 +928,23 @@ const Sync=(()=>{
   for(const [k,c] of Object.entries(COLS)){
    subs.push(fb.F.onSnapshot(fb.F.collection(fb.db,c),{includeMetadataChanges:true},sn=>{
     const docs=sn.docs.map(d=>({...d.data(),id:d.id}));
-    if(k==='groups'&&!docs.length)st.groups=GRP0.map(g=>({...g,m:[...g.m]}));else st[k]=docs;
+    if(k==='groups'){const g=docs.filter(x=>!x.exp);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}))}else st[k]=docs;
     synced[k]=new Map(docs.map(x=>[x.id,stab(x)]));
     if(!sn.metadata.fromCache)ready.add(k);pend=sn.metadata.hasPendingWrites?1:0;later()},
-    x=>{if(k==='exp'){expOff=true;ready.add(k)}else err=em(x);later()}));
+    x=>{err=em(x);later()}));
   }
   if(member.admin)subs.push(fb.F.onSnapshot(fb.F.collection(fb.db,'membros'),sn=>{st.members=sn.docs.map(d=>({id:d.id,...d.data()}));later()},()=>{}));
   render();
  }
  function push(){if(!fb||!member)return;const {F,db}=fb;
   for(const [k,c] of Object.entries(COLS)){
-   if((k==='groups'||k==='exp')&&!ready.has(k)||k==='exp'&&expOff)continue;
-   const cur=new Map((st[k]||[]).map(x=>[x.id,x])),old=synced[k]||new Map();
+   if(k==='groups'&&!ready.has(k))continue;
+   const cur=new Map(rows(k).map(x=>[x.id,x])),old=synced[k]||new Map();
    cur.forEach((x,id)=>{const j=stab(x);if(old.get(id)!==j){old.set(id,j);F.setDoc(F.doc(db,c,id),clean(x)).catch(x=>{err=em(x);toast(err)})}});
    [...old.keys()].forEach(id=>{if(!cur.has(id)){old.delete(id);F.deleteDoc(F.doc(db,c,id)).catch(x=>{err=em(x);toast(err)})}});
    synced[k]=old}}
  function footer(){const ok=online&&ready.size>=Object.keys(COLS).length;
-  return `<span class="sync" style="background:${!online?'var(--amber)':ok?'var(--green)':'var(--line)'}"></span>${!online?'Sem internet: você pode continuar usando; as mudanças vão para o time quando a conexão voltar.':ok?'Sincronizado com o time.':'Conectando ao banco de dados…'}${err?` <b style="color:var(--red)">${esc(err)}</b>`:''}${expOff&&member?.admin?' <b style="color:var(--amber)">Expediente salvo só neste aparelho: inclua \'expediente\' nas regras do Firebase.</b>':''}
+  return `<span class="sync" style="background:${!online?'var(--amber)':ok?'var(--green)':'var(--line)'}"></span>${!online?'Sem internet: você pode continuar usando; as mudanças vão para o time quando a conexão voltar.':ok?'Sincronizado com o time.':'Conectando ao banco de dados…'}${err?` <b style="color:var(--red)">${esc(err)}</b>`:''}
   · ${esc(mail())} <button class="b sm" id="inst" ${instEv?'':'hidden'}>Instalar app</button> <button class="b sm" data-news="1">Versão ${APP_VER} · novidades</button>`}
  const isAdmin=()=>!!member?.admin;
  function accessPanel(){const M=(st.members||[]).slice().sort((a,b)=>a.id.localeCompare(b.id));

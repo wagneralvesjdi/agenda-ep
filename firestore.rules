@@ -24,7 +24,7 @@ service cloud.firestore {
     // Dados do time: qualquer membro liberado lê e escreve.
     match /{colecao}/{id} {
       allow read, write: if membro()
-        && colecao in ['tarefas', 'eventos', 'ausencias', 'alertas', 'apontamentos', 'grupos', 'expediente'];
+        && colecao in ['tarefas', 'eventos', 'ausencias', 'alertas', 'apontamentos', 'grupos'];
     }
   }
 }
