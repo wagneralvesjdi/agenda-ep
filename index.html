@@ -188,6 +188,9 @@ const telDig=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length>=10&&d.length
 const telFmt=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:String(t||'')};
 const waTo=(pid,txt)=>{const d=telDig(pp(pid).tel);return d?`https://wa.me/${d}${txt?'?text='+encodeURIComponent(txt):''}`:''};
 const emailOf=pid=>(LIVE&&Sync.memberOf(pid)?.id)||pp(pid).em||'';
+// Horários em passos de 30 min (06:00–22:00)
+const tSel=(id,v,lbl)=>{const m=toM(v),L=[];for(let x=360;x<=1320;x+=30)L.push(x);if(!L.includes(m))L.push(m),L.sort((a,b)=>a-b);
+ return `<select id="${id}" aria-label="${lbl}">${L.map(x=>`<option value="${hm(x)}" ${x===m?'selected':''}>${hm(x)}</option>`).join('')}</select>`};
 const coordId=()=>(PEOPLE.find(p=>p.coord)||PEOPLE.find(p=>p.id==='MS')||PEOPLE[0]).id;
 const CORES=['#1A2B7C','#0B7FC1','#0087BD','#2E9E4F','#C0392B','#8E44AD','#E39B17','#6B6B6B','#00ADEF','#D35400'];
 const PJ=['Ação 8D','Lucid','Stellantis','Solda WR','Layout','Urgente'];
@@ -299,8 +302,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.19.2',APP_DATE='11/12/2026';
-const CHANGES=[['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.20',APP_DATE='11/12/2026';
+const CHANGES=[['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -328,7 +331,7 @@ const nextWork=d=>{do{d=add(d,1)}while(!work(d));return d};
 
 function conflicts(p){
  const out=[],T=st.tasks.filter(t=>t.p===p&&t.st!=='ok'),nm=pp(p).n.split(' ')[0];
- const C=(sev,key,title,text,acts,tid,eid,aid)=>{if(!st.ign.includes(key))out.push({sev,key,title,text,acts,tid,eid,aid,p})};
+ const C=(sev,key,title,text,acts,tid,eid,aid)=>{if(!st.ign.includes(key))out.push({sev,key,title,text,acts,tid,eid,aid,p,blk:aid&&typeof aid==='object'?aid:null})};
  const axm={};
  for(let i=0,d=TODAY;i<28;i++,d=add(d,1)){
   const it=itemsOf(p,d),cap=capOf(p,d),sl=slotsOf(p,d),jd=jornada(p,d),abd=absOf(p,d);let tot=0;
@@ -339,7 +342,12 @@ function conflicts(p){
    C(alm?'aviso':'media',`fx-${p}-${d}-${xid}-${x.s}`,`${alm?'No almoço':'Fora do expediente'} · ${br(d)} ${hm(x.s)}`,`${nm}: “${x.t}” (${hm(x.s)}–${hm(x.e)}) está ${why}.${alm?'':' Se for mesmo necessário, conta como hora extra.'}`,x.k==='ev'?['remarcar','ignorar']:['replanejar','ignorar'],x.task?.id||null,x.k==='ev'?x.id:null)}
   for(let a=0;a<it.length;a++){tot+=it[a].e-it[a].s;for(let b=a+1;b<it.length;b++)if(it[b].s<it[a].e){
    const x=it[a],y=it[b],both=x.k==='ev'&&y.k==='ev',p1=[x,y].some(z=>z.task&&z.task.pr===1);
-   C(p1||both?'alta':'media',`ov-${p}-${d}-${x.id||x.task.id}-${y.id||y.task.id}-${x.s}-${y.s}`,`Choque de horário · ${br(d)} ${hm(Math.max(x.s,y.s))}`,
+   const ev=[x,y].find(z=>z.k==='ev'),tb=[x,y].find(z=>z.k==='tk'),key=`ov-${p}-${d}-${x.id||x.task.id}-${y.id||y.task.id}-${x.s}-${y.s}`,at=`${br(d)} ${hm(Math.max(x.s,y.s))}`;
+   if(ev&&tb){const urg=tb.task.pr===1;
+    C(urg?'alta':'media',key,urg?`Urgência × compromisso · ${at}`:`Compromisso × tarefa · ${at}`,
+     `${nm}: “${ev.t}” (${hm(ev.s)}–${hm(ev.e)}) cai em cima de “${tb.t}”. ${urg?'Pela regra, a urgência P1 vem antes do compromisso.':'Pela regra, o compromisso vem antes da tarefa.'} Cancelar o compromisso ou reagendar a tarefa?`,
+     urg?['cancev','reagt','ignorar']:['reagt','cancev','ignorar'],tb.task.id,ev.id,{d,s:tb.s,e:tb.e})}
+   else C(p1||both?'alta':'media',key,`Choque de horário · ${at}`,
     `${nm}: “${x.t}” e “${y.t}” se sobrepõem.${both?' São dois compromissos: remarque um deles.':''}`,both?['remarcar','ignorar']:['replanejar','ignorar'],null,both?y.id:null)}}
   if(cap&&tot>cap)C('media',`ol-${p}-${d}`,`Sobrecarga · ${br(d)}`,`${nm} tem ${h1(tot/60)} h ocupadas no dia, mas o expediente é de ${h1(cap/60)} h.`,['replanejar','ignorar']);
  }
@@ -384,11 +392,45 @@ function plan(p){
  toast(`${n} blocos reservados para ${pp(p).n.split(' ')[0]}${warn.length?` · ${warn.length} tarefa(s) não cabem até o prazo`:''}`);
 }
 
+// Reagenda blocos de uma tarefa que bateram em compromisso: tira o bloco e põe no próximo horário livre do expediente
+function reagTask(t,p,blks,ev){if(!t)return'';let need=0;const fora=b=>blks?blks.some(x=>x.d===b.d&&x.s===b.s&&x.e===b.e):false;const keep=[];
+ t.sl=t.sl.filter(b=>{if(!fora(b))return true;
+  if(ev&&ev.d===b.d){for(const[x,y]of[[b.s,Math.min(b.e,ev.s)],[Math.max(b.s,ev.e),b.e]])if(y-x>=15)keep.push({d:b.d,s:x,e:y});else if(y>x)need+=y-x;need+=Math.min(b.e,ev.e)-Math.max(b.s,ev.s)}else need+=b.e-b.s;return false});
+ t.sl.push(...keep);if(!need)return'';
+ const out=[];const lim=add(t.due&&t.due>=TODAY?t.due:TODAY,20);
+ for(let d=TODAY;need>0&&d<=lim;d=add(d,1))for(const[a,b]of freeSlots(p,d)){if(need<=0)break;let s0=Math.ceil(a/30)*30;if(b-s0<30)continue;const len=Math.min(b-s0,need);t.sl.push({d,s:s0,e:s0+len});out.push(`${br(d)} ${hm(s0)}`);need-=len}
+ return out.join(', ')}
+function cancelEv(eid,p){const e=st.ev.find(x=>x.id===eid);if(!e)return;const f=$('frm'),solo=e.who.length<=1;
+ f.innerHTML=`<h2>Cancelar compromisso</h2><p><b>${esc(e.t)}</b> · ${br(e.d)} ${hm(e.s)}–${hm(e.e)}</p><p class="meta">${solo?'Só você está nesse compromisso.':`${e.who.length} participantes.`}</p>
+ <div class="ft" style="flex-wrap:wrap"><button type="button" class="b" data-x="1">Voltar</button>${solo?'':`<button type="button" class="b" data-cv="me">Tirar só ${esc(fn1(p))}</button>`}<button type="button" class="b" data-cv="rem">Remarcar</button><button type="button" class="b" data-cv="all" style="color:var(--red)">Cancelar para todos</button></div>`;
+ f.onsubmit=x=>x.preventDefault();
+ f.onclick=x=>{if(x.target.closest('[data-x]'))return $('dlg').close();const k=x.target.closest('[data-cv]');if(!k)return;
+  if(k.dataset.cv==='rem'){$('dlg').close();return editEv(eid)}
+  if(k.dataset.cv==='me'){e.who=e.who.filter(w=>w!==p);toast(`${fn1(p)} saiu do compromisso`)}else{st.ev=st.ev.filter(y=>y!==e);toast('Compromisso cancelado')}
+  save();$('dlg').close();render()};
+ $('dlg').showModal()}
+// Ao criar/remarcar compromisso: se cair em cima de tarefa reservada, pergunta o que fazer
+function askOverlap(evs){const hits=[];
+ for(const e of evs)for(const p of e.who)for(const t of st.tasks.filter(t=>t.p===p&&t.st!=='ok'))for(const b of t.sl)if(b.d===e.d&&b.s<e.e&&b.e>e.s)hits.push({t,p,b,e});
+ if(!hits.length)return false;const urg=hits.some(h=>h.t.pr===1),f=$('frm');
+ f.innerHTML=`<h2>${urg?'Atenção: urgência nesse horário':'Esse horário já tem tarefa'}</h2>
+ <ul class="dl">${hits.slice(0,6).map(h=>`<li><span>${avat(h.p,22)} ${chip(h.t.pr)}${esc(h.t.t)}<br><span class="meta">${br(h.b.d)} ${hm(h.b.s)}–${hm(h.b.e)}</span></span></li>`).join('')}</ul>
+ <p class="meta">${urg?'Pela regra, a urgência P1 vem antes do compromisso.':'Pela regra, o compromisso vem antes da tarefa.'} O que fazer?</p>
+ <div class="ft" style="flex-wrap:wrap"><button type="button" class="b" data-ov="keep">Manter os dois</button><button type="button" class="b ${urg?'pri':''}" data-ov="cancel">Cancelar o compromisso</button><button type="button" class="b ${urg?'':'pri'}" data-ov="reag">Reagendar a tarefa</button></div>`;
+ f.onsubmit=x=>x.preventDefault();
+ f.onclick=x=>{const k=x.target.closest('[data-ov]');if(!k)return;
+  if(k.dataset.ov==='cancel'){st.ev=st.ev.filter(y=>!evs.includes(y));toast('Compromisso cancelado')}
+  if(k.dataset.ov==='reag'){const r=[];new Set(hits.map(h=>h.t)).forEach(t=>{let n='';for(const h of hits.filter(h=>h.t===t)){const r=reagTask(t,t.p,[h.b],h.e);if(r)n+=(n?', ':'')+r}if(n)r.push(n)});toast(r.length?`Tarefa reagendada: ${r.join(' · ')}`:'Não achei horário livre · use Replanejar')}
+  if(k.dataset.ov==='keep')toast('Mantidos os dois · o choque fica nos Conflitos');
+  save();$('dlg').close();render()};
+ $('dlg').showModal();return true}
 function act(a,c){
  const t=c.tid&&tk(c.tid);
  if(a==='ignorar')st.ign.push(c.key);
  if(a==='replanejar')return plan(c.p);
  if(a==='concluir'){t.st='ok';t.done=TODAY;save();render();return concluded(t)}
+ if(a==='reagt'){const n=reagTask(t,c.p,c.blk?[c.blk]:null,st.ev.find(x=>x.id===c.eid));save();render();return toast(n?`Tarefa reagendada: ${n}`:'Não achei horário livre no expediente até o prazo · use Replanejar ou ajuste o prazo')}
+ if(a==='cancev')return cancelEv(c.eid,c.p);
  if(a==='tirar'){const ab=st.abs.find(x=>x.id===c.aid);let n=0;if(ab){st.ev.forEach(e=>{if(e.d>=ab.from&&e.d<=ab.to&&e.d>=TODAY&&e.who.includes(c.p)){e.who=e.who.filter(w=>w!==c.p);n++}});st.ev=st.ev.filter(e=>e.who.length)}
   toast(`${pp(c.p).n.split(' ')[0]} saiu de ${n} compromisso${n>1?'s':''} durante a ausência`)}
  if(a==='caber'){const sch=t.sl.filter(b=>b.d>=TODAY).reduce((s,b)=>s+b.e-b.s,0);let need=t.h*60-sch,d=TODAY;
@@ -404,7 +446,7 @@ function act(a,c){
  if(a==='equipe'){st.tab='equipe'}
  save();render();
 }
-const ACT={tirar:'Tirar dos compromissos',caber:'Prazo em que cabe',ignorar:'Ignorar',replanejar:'Replanejar',concluir:'Concluir',novoprazo:'Novo prazo',antecipar:'Antecipar prazo',sexta:'Mover p/ dia útil',ajustar:'Ajustar prazo',reatribuir:'Reatribuir',editar:'Definir prazo',remarcar:'Remarcar',equipe:'Ver equipe'};
+const ACT={reagt:'Reagendar a tarefa',cancev:'Cancelar o compromisso',tirar:'Tirar dos compromissos',caber:'Prazo em que cabe',ignorar:'Ignorar',replanejar:'Replanejar',concluir:'Concluir',novoprazo:'Novo prazo',antecipar:'Antecipar prazo',sexta:'Mover p/ dia útil',ajustar:'Ajustar prazo',reatribuir:'Reatribuir',editar:'Definir prazo',remarcar:'Remarcar',equipe:'Ver equipe'};
 
 const chip=pr=>`<span class="chip c${pr}">P${pr}</span>`;
 const avat=(id,sz=30)=>{const p=pp(id);return `<span class="av" style="background:${p.c};width:${sz}px;height:${sz}px">${esc(p.ini||p.id)}</span>`};
@@ -874,7 +916,7 @@ function edit(id,isNew){
  <div class="g2 onlyT"><label class="f" for="fh">Horas estimadas<input id="fh" type="number" min="0.5" step="0.5" value="${t?t.h:4}"></label>
  <label class="f" for="fx">Status<select id="fx">${[['ni','Não iniciada'],['ea','Em andamento'],['ok','Concluída']].map(([v,l])=>`<option value="${v}" ${(t?t.st:'ni')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="g2"><label class="f onlyT" for="fj">Projeto<input id="fj" list="fj-l" autocomplete="off" placeholder="Digite ou escolha" value="${esc(t?.proj||'')}"><datalist id="fj-l">${projList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label><label class="f" for="fy">Tipo de atividade<select id="fy">${TIPOS.map(([k,l])=>`<option value="${k}" ${(t?t.tipo:'proj')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
- <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="14:00"></label><label class="f" for="ee">Até<input id="ee" type="time" value="15:00"></label></div>
+ <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das${tSel('es','14:00','Das')}</label><label class="f" for="ee">Até${tSel('ee','15:00','Até')}</label></div>
  <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="dia">Diário (todos os dias)</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Semanal</option><option value="qz">Quinzenal (a cada 2 semanas)</option><option value="mes">Mensal (mesmo dia do mês)</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${p.id===st.me?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div></div>
  <div class="ft">${t?`${canEditT(t)?'<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button>':''}<button type="button" class="b" data-log="${t.id}">Apontar horas</button>`:''}<button type="button" class="b" data-x="1">${t&&!canEditT(t)?'Fechar':'Cancelar'}</button>${t&&!canEditT(t)?'':'<button class="b pri" type="submit" id="fok">Salvar</button>'}</div>`;
@@ -891,10 +933,12 @@ function edit(id,isNew){
   if(kind==='ev'){const who=[...f.querySelectorAll('.ck input:checked')].map(i=>i.value);const s=toM(v('es')||'14:00'),en=toM(v('ee')||'15:00');
    if(!who.length||en<=s){toast('Escolha participantes e um horário válido');return}
    const d0=v('ed')||TODAY,rp=v('er'),base={s,e:en,t:v('ft'),who,src:'app',tipo:v('fy')};
-   if(rp==='n'){st.ev.push({id:uid('e'),d:d0,...base});toast('Compromisso criado')}
+   const nev=[];
+   if(rp==='n'){const ne={id:uid('e'),d:d0,...base};st.ev.push(ne);nev.push(ne);toast('Compromisso criado')}
    else{const until=v('eu')||add(d0,90),rec=uid('r');let n=0;
-    for(const d of serie(d0,until,rp)){st.ev.push({id:uid('e'),d,rec,...base});n++}
-    if(!n){toast('Nenhuma data nesse período');return}toast(`${n} compromissos criados até ${br(until)}`)}}
+    for(const d of serie(d0,until,rp)){const ne={id:uid('e'),d,rec,...base};st.ev.push(ne);nev.push(ne);n++}
+    if(!n){toast('Nenhuma data nesse período');return}toast(`${n} compromissos criados até ${br(until)}`)}
+   save();$('dlg').close();render();askOverlap(nev);return}
   else{if(t&&!canEditT(t))return;
    if(sugMode()){const np=v('fp');st.sug.push({id:uid('s'),t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:'ni',proj:projNorm(v('fj')),tipo:v('fy'),sl:[],dep:t?t.dep||null:null,by:st.me,em:TODAY,nota:v('fn'),from:t?t.id:null});
     save();$('dlg').close();render();toast(`Sugestão enviada para ${fn1(np)}${t?' · a tarefa continua com você até ela aceitar':''}`);return}
@@ -910,7 +954,7 @@ function editEv(id){
  const e=st.ev.find(x=>x.id===id);if(!e)return;const f=$('frm');
  f.innerHTML=`<h2>Editar compromisso</h2>
  <label class="f" for="et">Título<input id="et" required value="${esc(e.t)}"></label>
- <label class="f" for="ed">Data<input id="ed" type="date" value="${e.d}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="${hm(e.s)}"></label><label class="f" for="ee">Até<input id="ee" type="time" value="${hm(e.e)}"></label></div>
+ <label class="f" for="ed">Data<input id="ed" type="date" value="${e.d}"></label><div class="g2"><label class="f" for="es">Das${tSel('es',hm(e.s),'Das')}</label><label class="f" for="ee">Até${tSel('ee',hm(e.e),'Até')}</label></div>
  <label class="f" for="ey">Tipo de atividade<select id="ey">${TIPOS.map(([k,l])=>`<option value="${k}" ${(e.tipo||'reu')===k?'selected':''}>${l}</option>`).join('')}</select></label>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${e.who.includes(p.id)?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div>
  ${e.rec?'<p class="meta">Compromisso que se repete: salvar muda só este dia.</p>':''}
@@ -920,7 +964,7 @@ function editEv(id){
   if(ev.target.closest('[data-delrec]')&&confirm('Excluir este compromisso e todos os próximos da série?')){const n0=st.ev.length;st.ev=st.ev.filter(x=>!(x.rec===e.rec&&x.d>=e.d));save();$('dlg').close();render();toast(`${n0-st.ev.length} compromissos excluídos`)}};
  f.onsubmit=ev=>{ev.preventDefault();const who=[...f.querySelectorAll('.ck input:checked')].map(i=>i.value);const s=toM($('es').value||'08:00'),en=toM($('ee').value||'09:00');
   if(!$('et').value.trim()||!who.length||en<=s){toast('Preencha título, participantes e um horário válido');return}
-  Object.assign(e,{t:$('et').value.trim(),d:$('ed').value||e.d,s,e:en,who,tipo:$('ey').value});save();$('dlg').close();render();toast(`Compromisso remarcado: ${br(e.d)} ${hm(s)}`)};
+  Object.assign(e,{t:$('et').value.trim(),d:$('ed').value||e.d,s,e:en,who,tipo:$('ey').value});save();$('dlg').close();render();toast(`Compromisso remarcado: ${br(e.d)} ${hm(s)}`);askOverlap([e])};
  $('dlg').showModal();
 }
 
@@ -976,7 +1020,10 @@ document.addEventListener('click',e=>{
  else if(LIVE&&Sync.click(e)){}
  else if(x=g('[data-reset]')){st=seed();save();render();toast('Exemplo restaurado')}
 });
-document.addEventListener('change',e=>{if(e.target.id==='er'&&$('eu'))$('eu').value=add($('ed').value||TODAY,{dia:30,du:90,sem:90,qz:180,mes:365}[e.target.value]||90);if(e.target.id==='me'){st.me=e.target.value;st.view='me';save();render();toast(`Agora você vê o celular de ${pp(st.me).n}`)}if(e.target.id==='vw'){st.view=e.target.value;render()}
+document.addEventListener('focusin',e=>{if(e.target.id==='es')e.target.dataset.old=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='es'&&$('ee')){const o=toM(e.target.dataset.old||e.target.value),dur=Math.max(30,toM($('ee').value)-o),n=Math.min(1350,toM(e.target.value)+dur),ee=$('ee');
+  if(![...ee.options].some(x=>x.value===hm(n)))ee.insertAdjacentHTML('beforeend',`<option value="${hm(n)}">${hm(n)}</option>`);ee.value=hm(n);e.target.dataset.old=e.target.value}
+ if(e.target.id==='er'&&$('eu'))$('eu').value=add($('ed').value||TODAY,{dia:30,du:90,sem:90,qz:180,mes:365}[e.target.value]||90);if(e.target.id==='me'){st.me=e.target.value;st.view='me';save();render();toast(`Agora você vê o celular de ${pp(st.me).n}`)}if(e.target.id==='vw'){st.view=e.target.value;render()}
  const R={'rp-who':'who','rp-grp':'grp','rp-per':'per','rp-from':'from','rp-to':'to'}[e.target.id];if(R){st.rep[R]=e.target.value;save();render()}});
 // ---------- Banco de dados compartilhado (Firebase). Só roda no site publicado com firebase-config.js preenchido.
 const Sync=(()=>{
