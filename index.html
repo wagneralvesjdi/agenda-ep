@@ -191,6 +191,8 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 const br=s=>s?`${s.slice(8)}/${s.slice(5,7)}`:'sem data';
 const longd=s=>`${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][dow(s)]}, ${Number(s.slice(8))} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][Number(s.slice(5,7))-1]}`;
 const work=s=>dow(s)>0&&dow(s)<6;
+const serie=(d0,until,rp)=>{const out=[];if(rp==='mes'){const [y,m,dd]=d0.split('-').map(Number);for(let i=0;out.length<260;i++){const dt=new Date(y,m-1+i,1),last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();dt.setDate(Math.min(dd,last));const d=S(dt);if(d>until)break;out.push(d)}return out}
+ const step=rp==='sem'?7:rp==='qz'?14:1;for(let d=d0;d<=until&&out.length<260;d=add(d,step)){if(rp!=='du'||work(d))out.push(d)}return out};
 if(LIVE)TODAY=S(new Date());
 const YR=()=>TODAY.slice(0,4);
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -264,8 +266,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.9',APP_DATE='10/12/2026';
-const CHANGES=[['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.10',APP_DATE='11/12/2026';
+const CHANGES=[['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -701,7 +703,7 @@ function edit(id,isNew){
  <label class="f" for="fx">Status<select id="fx">${[['ni','Não iniciada'],['ea','Em andamento'],['ok','Concluída']].map(([v,l])=>`<option value="${v}" ${(t?t.st:'ni')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="g2"><label class="f onlyT" for="fj">Projeto<select id="fj">${PJ.map(x=>`<option ${t&&t.proj===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" for="fy">Tipo de atividade<select id="fy">${TIPOS.map(([k,l])=>`<option value="${k}" ${(t?t.tipo:'proj')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="14:00"></label><label class="f" for="ee">Até<input id="ee" type="time" value="15:00"></label></div>
- <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Toda semana</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
+ <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="dia">Diário (todos os dias)</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Semanal</option><option value="qz">Quinzenal (a cada 2 semanas)</option><option value="mes">Mensal (mesmo dia do mês)</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${p.id===st.me?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div></div>
  <div class="ft">${t?`<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button><button type="button" class="b" data-log="${t.id}">Apontar horas</button>`:''}<button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
  let kind='task';
@@ -714,8 +716,8 @@ function edit(id,isNew){
    const d0=v('ed')||TODAY,rp=v('er'),base={s,e:en,t:v('ft'),who,src:'app',tipo:v('fy')};
    if(rp==='n'){st.ev.push({id:uid('e'),d:d0,...base});toast('Compromisso criado')}
    else{const until=v('eu')||add(d0,90),rec=uid('r');let n=0;
-    for(let d=d0;d<=until&&n<260;d=add(d,1)){if(rp==='du'?work(d):dow(d)===dow(d0)){st.ev.push({id:uid('e'),d,rec,...base});n++}}
-    if(!n){toast('Nenhum dia útil nesse período');return}toast(`${n} compromissos criados até ${br(until)}`)}}
+    for(const d of serie(d0,until,rp)){st.ev.push({id:uid('e'),d,rec,...base});n++}
+    if(!n){toast('Nenhuma data nesse período');return}toast(`${n} compromissos criados até ${br(until)}`)}}
   else{const o=t||{id:uid('t'),sl:[],dep:null};const np=v('fp');if(t&&t.p!==np)o.sl=[];
    Object.assign(o,{t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:v('fx'),proj:v('fj'),tipo:v('fy')});o.done=o.st==='ok'?(o.done||TODAY):null;
    if(!t)st.tasks.push(o);toast(t?'Tarefa atualizada':'Tarefa criada · use “Planejar” para reservar horário')}
@@ -783,7 +785,7 @@ document.addEventListener('click',e=>{
  else if(LIVE&&Sync.click(e)){}
  else if(x=g('[data-reset]')){st=seed();save();render();toast('Exemplo restaurado')}
 });
-document.addEventListener('change',e=>{if(e.target.id==='me'){st.me=e.target.value;st.view='me';save();render();toast(`Agora você vê o celular de ${pp(st.me).n}`)}if(e.target.id==='vw'){st.view=e.target.value;render()}
+document.addEventListener('change',e=>{if(e.target.id==='er'&&$('eu'))$('eu').value=add($('ed').value||TODAY,{dia:30,du:90,sem:90,qz:180,mes:365}[e.target.value]||90);if(e.target.id==='me'){st.me=e.target.value;st.view='me';save();render();toast(`Agora você vê o celular de ${pp(st.me).n}`)}if(e.target.id==='vw'){st.view=e.target.value;render()}
  const R={'rp-who':'who','rp-grp':'grp','rp-per':'per','rp-from':'from','rp-to':'to'}[e.target.id];if(R){st.rep[R]=e.target.value;save();render()}});
 // ---------- Banco de dados compartilhado (Firebase). Só roda no site publicado com firebase-config.js preenchido.
 const Sync=(()=>{
