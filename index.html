@@ -289,16 +289,16 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.13',APP_DATE='11/12/2026';
-const CHANGES=[['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.14',APP_DATE='11/12/2026';
+const CHANGES=[['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(LIVE){// dados reais: só as preferências ficam no aparelho; tarefas, compromissos etc. vêm do Firebase
- const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[],exp:[]}}
+ const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[],exp:[],sug:[]}}
 else if(!st||!st.tasks)st=window.claude?.hot?.data?.tasks?window.claude.hot.data:seed();
-st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];
+st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];st.sug=st.sug||[];
 if(!LIVE){const base=seed();// migração: completa campos novos sem apagar o que a pessoa lançou
  st.tasks.forEach(t=>{if(!t.tipo)t.tipo=(base.tasks.find(b=>b.id===t.id)||{}).tipo||'proj';if(!t.sl)t.sl=[]});
  st.ev.forEach(e=>{if(!e.tipo)e.tipo=(base.ev.find(b=>b.id===e.id)||{}).tipo||'reu'});
@@ -411,6 +411,25 @@ function andon(){
   ${acked?'':`<button class="b w" data-ack="${a.id}">Ciente</button>`}${LIVE?'':`<button class="b sm" data-tick="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">+15 min</button>`}</div>`}).join('');
 }
 
+// ---------- Sugestões de tarefa: quem não é administrador sugere; o responsável aceita ou recusa
+const ADM=()=>LIVE?Sync.isAdmin():st.me==='WA';
+const canEditT=t=>ADM()||t.p===st.me;
+const fn1=id=>pp(id).n.split(' ')[0];
+function sugCard(){const me=st.me,para=st.sug.filter(x=>x.p===me&&!x.rec),minhas=st.sug.filter(x=>x.by===me);
+ if(!para.length&&!minhas.length)return'';
+ return `<section class="panel" style="margin-bottom:14px"><h2>Sugestões de tarefa${para.length?` <span class="cnt">${para.length}</span>`:''}</h2>
+ ${para.length?`<ul class="dl">${para.map(x=>`<li style="display:block"><b>${chip(x.pr)}${esc(x.t)}</b><div class="meta">De ${esc(fn1(x.by))} · ${h1(x.h)} h · prazo ${br(x.due)}${x.proj?' · '+esc(x.proj):''}${x.from?' · repasse de tarefa':''}</div>${x.nota?`<div class="meta">“${esc(x.nota)}”</div>`:''}
+  <div class="ft" style="justify-content:flex-start;margin-top:6px"><button class="b pri sm" data-sga="${esc(x.id)}">Aceitar</button><button class="b sm" data-sgr="${esc(x.id)}">Recusar</button></div></li>`).join('')}</ul>`:''}
+ ${minhas.length?`<h3>Enviadas por você</h3><ul class="dl">${minhas.map(x=>`<li><span>${esc(x.t)} → <b>${esc(fn1(x.p))}</b><br><span class="meta">${x.rec?`<b style="color:var(--red)">Recusada</b>${x.motivo?': “'+esc(x.motivo)+'”':''}`:'Aguardando resposta'}</span></span><button class="b sm" data-sgc="${esc(x.id)}">${x.rec?'Ok':'Cancelar'}</button></li>`).join('')}</ul>`:''}
+ </section>`}
+function sugAct(e){const g=s=>e.target.closest(s);let x;
+ if(x=g('[data-sga]')){const sg=st.sug.find(y=>y.id===x.dataset.sga);if(!sg)return true;
+  if(sg.from)st.tasks=st.tasks.filter(t=>t.id!==sg.from);
+  const {by,em,nota,from,rec,motivo,...t}=sg;st.sug=st.sug.filter(y=>y!==sg);st.tasks.push({...t,sl:[],dep:t.dep||null});save();render();toast('Tarefa aceita · já está na sua agenda. Use “Replanejar” para reservar horário.');return true}
+ if(x=g('[data-sgr]')){const sg=st.sug.find(y=>y.id===x.dataset.sgr);if(!sg)return true;const m=prompt('Motivo da recusa (opcional):','');if(m===null)return true;
+  sg.rec=1;sg.motivo=m.trim();save();render();toast(`Sugestão recusada · ${fn1(sg.by)} vai ver no app`);return true}
+ if(x=g('[data-sgc]')){st.sug=st.sug.filter(y=>y.id!==x.dataset.sgc);save();render();return true}
+ return false}
 function vHoje(){
  const me=st.me,mine=st.tasks.filter(t=>t.p===me&&t.st!=='ok'),cf=conflicts(me);
  const dueT=mine.filter(t=>t.due===TODAY),late=mine.filter(t=>t.due&&t.due<TODAY),p1=mine.filter(t=>t.pr===1);
@@ -421,7 +440,7 @@ function vHoje(){
  for(let i=0;i<5;i++,d=add(d,1)){const x=itemsOf(me,d);wk.push({d,ev:x.filter(i=>i.k==='ev').reduce((s,i)=>s+i.e-i.s,0)/60,tk:x.filter(i=>i.k==='tk').reduce((s,i)=>s+i.e-i.s,0)/60,ab:absOf(me,d)})}
  const next=st.tasks.filter(t=>t.p===me&&t.st!=='ok'&&t.due&&t.due>=TODAY).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
  return `<p class="demo">${longd(TODAY)} · agora ${hm(st.now)}${LIVE?'':' · data e dados de exemplo'}</p>
- <div class="kpis">
+ ${sugCard()}<div class="kpis">
   <button class="kpi nv" data-go="agenda"><div class="n">${dueT.length}</div><div class="l">vencem hoje</div></button>
   <button class="kpi" data-go="conflitos" style="${late.length?'background:var(--redbg)':''}"><div class="n" style="color:${late.length?'var(--red)':''}">${late.length}</div><div class="l">atrasadas</div></button>
   <button class="kpi" data-go="conflitos" style="${cf.length?'background:var(--ambg)':''}"><div class="n">${cf.length}</div><div class="l">conflitos na agenda</div></button>
@@ -752,7 +771,7 @@ let curConf=[];
 function render(){
  if(!TABS.some(t=>t[0]===st.tab))st.tab='hoje';
  const nc=conflicts(st.me).filter(c=>c.sev==='alta').length;
- $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${st.tab===k}" data-tab="${k}">${l}${k==='conflitos'&&nc?`<span class="cnt">${nc}</span>`:''}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${st.tab===k}" data-tab="${k}">${l}${k==='conflitos'&&nc?`<span class="cnt">${nc}</span>`:''}${k==='hoje'&&st.sug.some(x=>x.p===st.me&&!x.rec)?`<span class="cnt">${st.sug.filter(x=>x.p===st.me&&!x.rec).length}</span>`:''}</button>`).join('');
  $('me').innerHTML=PEOPLE.map(p=>`<option value="${p.id}" ${p.id===st.me?'selected':''}>${esc(p.n)}</option>`).join('');
  curConf=st.view==='me'?conflicts(st.me):allConf();
  const v={hoje:vHoje,agenda:vAgenda,gantt:vGantt,conflitos:vConf,equipe:vEquipe,relatorio:vRel}[st.tab]();
@@ -768,6 +787,10 @@ function edit(id,isNew){
  <label class="f" for="ft">Título<input id="ft" required value="${esc(t?t.t:'')}" placeholder="Ex.: 8D 021/26 – Revisar dispositivo"></label>
  <div class="g2 onlyT"><label class="f" for="fp">Responsável<select id="fp">${PEOPLE.map(p=>`<option value="${p.id}" ${(t?t.p:st.me)===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label>
  <label class="f" for="fr">Prioridade<select id="fr">${[1,2,3].map(n=>`<option value="${n}" ${(t?t.pr:2)===n?'selected':''}>P${n} ${['','Urgente','Alta','Normal'][n]}</option>`).join('')}</select></label></div>
+ <div class="onlyT" id="fsg" hidden><div class="demo" style="margin:0 0 8px"><b>Vai como sugestão:</b> a pessoa recebe no app e decide se aceita. Só entra na agenda dela depois do aceite.${ADM()?'':' (Só administradores colocam tarefa direto na agenda de outra pessoa.)'}</div>
+  <label class="f" for="fn">Mensagem (opcional)<input id="fn" placeholder="Ex.: Consegue assumir? Tem a ver com o seu projeto"></label></div>
+ ${ADM()?`<label class="onlyT ck" id="fsgw" style="margin:-4px 0 8px" hidden><input type="checkbox" id="fsgk"> Pedir aceite da pessoa (enviar como sugestão)</label>`:''}
+ ${t&&!canEditT(t)?`<div class="demo onlyT" style="border-color:var(--amber)">Tarefa de ${esc(fn1(t.p))}: só ${esc(fn1(t.p))} ou um administrador alteram. Para pedir que outra pessoa assuma, fale com o administrador.</div>`:''}
  <div class="g2 onlyT"><label class="f" for="fs">Início<input id="fs" type="date" value="${t?t.start||'':TODAY}"></label><label class="f" for="fd">Prazo<input id="fd" type="date" value="${t?t.due||'':''}"></label></div>
  <div class="g2 onlyT"><label class="f" for="fh">Horas estimadas<input id="fh" type="number" min="0.5" step="0.5" value="${t?t.h:4}"></label>
  <label class="f" for="fx">Status<select id="fx">${[['ni','Não iniciada'],['ea','Em andamento'],['ok','Concluída']].map(([v,l])=>`<option value="${v}" ${(t?t.st:'ni')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
@@ -775,11 +798,16 @@ function edit(id,isNew){
  <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das<input id="es" type="time" value="14:00"></label><label class="f" for="ee">Até<input id="ee" type="time" value="15:00"></label></div>
  <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="dia">Diário (todos os dias)</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Semanal</option><option value="qz">Quinzenal (a cada 2 semanas)</option><option value="mes">Mensal (mesmo dia do mês)</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${p.id===st.me?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div></div>
- <div class="ft">${t?`<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button><button type="button" class="b" data-log="${t.id}">Apontar horas</button>`:''}<button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
+ <div class="ft">${t?`${canEditT(t)?'<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button>':''}<button type="button" class="b" data-log="${t.id}">Apontar horas</button>`:''}<button type="button" class="b" data-x="1">${t&&!canEditT(t)?'Fechar':'Cancelar'}</button>${t&&!canEditT(t)?'':'<button class="b pri" type="submit" id="fok">Salvar</button>'}</div>`;
  let kind='task';
- f.onclick=e=>{const k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;f.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b===k));f.querySelectorAll('.onlyT').forEach(x=>x.hidden=kind!=='task');f.querySelector('.onlyE').hidden=kind!=='ev'}
+ const sugMode=()=>{const np=$('fp').value;return kind==='task'&&np!==st.me&&!(t&&t.p===np)&&(!ADM()||!!$('fsgk')?.checked)};
+ const upd=()=>{const np=$('fp').value,other=kind==='task'&&np!==st.me&&!(t&&t.p===np);if($('fsgw'))$('fsgw').hidden=!other;$('fsg').hidden=!sugMode();if($('fok'))$('fok').textContent=sugMode()?`Enviar sugestão a ${fn1(np)}`:'Salvar'};
+ f.onchange=e=>{if(e.target.id==='fp'||e.target.id==='fsgk')upd()};
+ upd();
+ if(t&&!canEditT(t))f.querySelectorAll('input,select').forEach(x=>x.disabled=true);
+ f.onclick=e=>{const k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;f.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b===k));f.querySelectorAll('.onlyT').forEach(x=>x.hidden=kind!=='task');f.querySelector('.onlyE').hidden=kind!=='ev';upd()}
   if(e.target.closest('[data-x]'))$('dlg').close();
-  if(e.target.closest('[data-del]')){st.tasks=st.tasks.filter(x=>x!==t);save();$('dlg').close();render();toast('Tarefa excluída')}};
+  if(e.target.closest('[data-del]')&&canEditT(t)){st.tasks=st.tasks.filter(x=>x!==t);save();$('dlg').close();render();toast('Tarefa excluída')}};
  f.onsubmit=e=>{e.preventDefault();const v=x=>$(x).value.trim();if(!v('ft'))return;
   if(kind==='ev'){const who=[...f.querySelectorAll('.ck input:checked')].map(i=>i.value);const s=toM(v('es')||'14:00'),en=toM(v('ee')||'15:00');
    if(!who.length||en<=s){toast('Escolha participantes e um horário válido');return}
@@ -788,7 +816,10 @@ function edit(id,isNew){
    else{const until=v('eu')||add(d0,90),rec=uid('r');let n=0;
     for(const d of serie(d0,until,rp)){st.ev.push({id:uid('e'),d,rec,...base});n++}
     if(!n){toast('Nenhuma data nesse período');return}toast(`${n} compromissos criados até ${br(until)}`)}}
-  else{const o=t||{id:uid('t'),sl:[],dep:null};const np=v('fp');if(t&&t.p!==np)o.sl=[];
+  else{if(t&&!canEditT(t))return;
+   if(sugMode()){const np=v('fp');st.sug.push({id:uid('s'),t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:'ni',proj:projNorm(v('fj')),tipo:v('fy'),sl:[],dep:t?t.dep||null:null,by:st.me,em:TODAY,nota:v('fn'),from:t?t.id:null});
+    save();$('dlg').close();render();toast(`Sugestão enviada para ${fn1(np)}${t?' · a tarefa continua com você até ela aceitar':''}`);return}
+   const o=t||{id:uid('t'),sl:[],dep:null};const np=v('fp');if(t&&t.p!==np)o.sl=[];
    Object.assign(o,{t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:v('fx'),proj:projNorm(v('fj')),tipo:v('fy')});o.done=o.st==='ok'?(o.done||TODAY):null;
    if(!t)st.tasks.push(o);toast(t?'Tarefa atualizada':'Tarefa criada · use “Planejar” para reservar horário')}
   save();$('dlg').close();render()};
@@ -850,6 +881,7 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-pdf]'))exportPdf(x);
  else if(x=g('[data-copy]')){const t=st.rep.kind==='horas'?hText():repText();navigator.clipboard?.writeText(t).then(()=>toast('Resumo copiado. Cole no WhatsApp ou no e-mail.'),()=>toast('Não foi possível copiar aqui'))||toast('Não foi possível copiar aqui')}
  else if(x=g('[data-newgrp]'))newGroup();
+ else if(sugAct(e)){}
  else if(x=g('[data-newabs]'))absForm();
  else if(x=g('[data-exp]'))expForm(x.dataset.exp);
  else if(x=g('[data-delabs]')){if(confirm('Remover esta ausência?')){st.abs=st.abs.filter(a=>a.id!==x.dataset.delabs);save();render()}}
@@ -863,7 +895,7 @@ const Sync=(()=>{
  const V='10.12.2',CDN=`https://www.gstatic.com/firebasejs/${V}/`;
  const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos'};
  // o expediente vai junto na coleção 'grupos' (docs 'exp-<id>' com exp:1), que as regras já liberam
- const rows=k=>k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d}))];
+ const rows=k=>k==='tasks'?[...st.tasks,...(st.sug||[]).map(x=>({...x,sug:1}))]:k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d}))];
  let fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
  const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v??null);
  const clean=x=>JSON.parse(JSON.stringify(x));
@@ -930,7 +962,7 @@ const Sync=(()=>{
   for(const [k,c] of Object.entries(COLS)){
    subs.push(fb.F.onSnapshot(fb.F.collection(fb.db,c),{includeMetadataChanges:true},sn=>{
     const docs=sn.docs.map(d=>({...d.data(),id:d.id}));
-    if(k==='groups'){const g=docs.filter(x=>!x.exp);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}))}else st[k]=docs;
+    if(k==='groups'){const g=docs.filter(x=>!x.exp);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}))}else if(k==='tasks'){st.tasks=docs.filter(x=>!x.sug);st.sug=docs.filter(x=>x.sug).map(({sug,...x})=>x)}else st[k]=docs;
     synced[k]=new Map(docs.map(x=>[x.id,stab(x)]));
     if(!sn.metadata.fromCache)ready.add(k);pend=sn.metadata.hasPendingWrites?1:0;later()},
     x=>{err=em(x);later()}));
