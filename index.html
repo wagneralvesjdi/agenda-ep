@@ -119,6 +119,10 @@ dialog::backdrop{background:rgba(10,15,40,.5)}
 .dlg{padding:18px}
 .f{display:grid;gap:4px;margin-bottom:10px;font-size:14px;font-weight:700}
 .f input,.f select{font-size:16px;font-weight:400;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);width:100%}
+.xh,.xd{display:grid;grid-template-columns:4.2em minmax(0,1fr) minmax(0,1fr);gap:4px 8px;align-items:center}
+.xh{font-size:13px;color:var(--mut);font-weight:700;margin-top:6px}.xd{padding:6px 0;border-top:1px solid var(--line)}
+.xd input[type=time]{font:inherit;font-size:15px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
+.xd .meta{font-size:13px}.xk{display:flex;gap:6px;align-items:center;font-weight:700}.dl li>.b{flex-shrink:0;align-self:center}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .ck{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:400}
 .ck label{display:flex;gap:6px;align-items:center;min-height:32px}
@@ -190,7 +194,22 @@ const DW=['dom','seg','ter','qua','qui','sex','sáb'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const br=s=>s?`${s.slice(8)}/${s.slice(5,7)}`:'sem data';
 const longd=s=>`${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][dow(s)]}, ${Number(s.slice(8))} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][Number(s.slice(5,7))-1]}`;
-const work=s=>dow(s)>0&&dow(s)<6;
+// ---------- Expediente: padrão do time (id 'time') + expediente individual (id = pessoa). d[dia da semana]={a,ai,af,b} em minutos; ausente = não trabalha
+const J8={a:480,ai:720,af:780,b:1020},EXP0={id:'time',d:{1:J8,2:J8,3:J8,4:J8,5:J8}};
+const expDoc=id=>(st?.exp||[]).find(x=>x.id===id);
+const teamExp=()=>{const x=expDoc('time');return x&&Object.values(x.d||{}).some(Boolean)?x:EXP0};
+const jornada=(p,d)=>{const x=(p&&expDoc(p))||teamExp();return (x.d||{})[dow(d)]||null};
+const slotsOf=(p,d)=>{if(p&&absOf(p,d))return[];const j=jornada(p,d);if(!j)return[];return j.ai!=null&&j.af>j.ai?[[j.a,j.ai],[j.af,j.b]].filter(([x,y])=>y>x):[[j.a,j.b]]};
+const capOf=(p,d)=>slotsOf(p,d).reduce((s,[a,b])=>s+b-a,0);
+const freeSlots=(p,d)=>{let s=slotsOf(p,d);if(d===TODAY)s=s.map(([a,b])=>[Math.max(a,st.now),b]).filter(([a,b])=>b>a);
+ for(const i of itemsOf(p,d))s=s.flatMap(([a,b])=>i.e<=a||i.s>=b?[[a,b]]:[[a,i.s],[i.e,b]].filter(([x,y])=>y>x));return s};
+const freeM=(p,from,to)=>{let m=0;for(let d=from;d<=to;d=add(d,1))m+=freeSlots(p,d).reduce((s,[a,b])=>s+b-a,0);return m};
+const work=s=>!!jornada(null,s);
+const h1=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const DOW7=[1,2,3,4,5,6,0];
+const jTxt=j=>j?`${hm(j.a)}–${hm(j.b)}${j.ai!=null?` (almoço ${hm(j.ai)}–${hm(j.af)})`:''}`:null;
+const expResumo=x=>{const g=[];for(const w of DOW7){const t=jTxt((x.d||{})[w]);if(!t)continue;const l=g[g.length-1];if(l&&l.t===t&&DOW7.indexOf(l.e)===DOW7.indexOf(w)-1)l.e=w;else g.push({s:w,e:w,t})}
+ return g.map(r=>`${DW[r.s]}${r.e!==r.s?'–'+DW[r.e]:''} ${r.t}`).join(' · ')||'sem dias de trabalho'};
 const serie=(d0,until,rp)=>{const out=[];if(rp==='mes'){const [y,m,dd]=d0.split('-').map(Number);for(let i=0;out.length<260;i++){const dt=new Date(y,m-1+i,1),last=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();dt.setDate(Math.min(dd,last));const d=S(dt);if(d>until)break;out.push(d)}return out}
  const step=rp==='sem'?7:rp==='qz'?14:1;for(let d=d0;d<=until&&out.length<260;d=add(d,step)){if(rp!=='du'||work(d))out.push(d)}return out};
 if(LIVE)TODAY=S(new Date());
@@ -266,16 +285,16 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.10',APP_DATE='11/12/2026';
-const CHANGES=[['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.11',APP_DATE='11/12/2026';
+const CHANGES=[['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(LIVE){// dados reais: só as preferências ficam no aparelho; tarefas, compromissos etc. vêm do Firebase
- const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[]}}
+ const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[],exp:[]}}
 else if(!st||!st.tasks)st=window.claude?.hot?.data?.tasks?window.claude.hot.data:seed();
-st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];
+st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];
 if(!LIVE){const base=seed();// migração: completa campos novos sem apagar o que a pessoa lançou
  st.tasks.forEach(t=>{if(!t.tipo)t.tipo=(base.tasks.find(b=>b.id===t.id)||{}).tipo||'proj';if(!t.sl)t.sl=[]});
  st.ev.forEach(e=>{if(!e.tipo)e.tipo=(base.ev.find(b=>b.id===e.id)||{}).tipo||'reu'});
@@ -295,15 +314,22 @@ const nextWork=d=>{do{d=add(d,1)}while(!work(d));return d};
 
 function conflicts(p){
  const out=[],T=st.tasks.filter(t=>t.p===p&&t.st!=='ok'),nm=pp(p).n.split(' ')[0];
- const C=(sev,key,title,text,acts,tid,eid)=>{if(!st.ign.includes(key))out.push({sev,key,title,text,acts,tid,eid,p})};
+ const C=(sev,key,title,text,acts,tid,eid,aid)=>{if(!st.ign.includes(key))out.push({sev,key,title,text,acts,tid,eid,aid,p})};
+ const axm={};
  for(let i=0,d=TODAY;i<28;i++,d=add(d,1)){
-  const it=itemsOf(p,d);let tot=0;
+  const it=itemsOf(p,d),cap=capOf(p,d),sl=slotsOf(p,d),jd=jornada(p,d),abd=absOf(p,d);let tot=0;
+  for(const x of it){const xid=x.id||x.task.id;
+   if(abd){if(x.k==='ev')(axm[abd.id]=axm[abd.id]||{a:abd,n:0}).n++;continue}
+   if(sl.some(([a,b])=>x.s>=a&&x.e<=b))continue;
+   const alm=jd&&x.s>=jd.a&&x.e<=jd.b,why=!jd?`${DW[dow(d)]} não tem expediente`:alm?`no horário de almoço (${hm(jd.ai)}–${hm(jd.af)})`:`fora do expediente (${hm(jd.a)}–${hm(jd.b)})`;
+   C(alm?'aviso':'media',`fx-${p}-${d}-${xid}-${x.s}`,`${alm?'No almoço':'Fora do expediente'} · ${br(d)} ${hm(x.s)}`,`${nm}: “${x.t}” (${hm(x.s)}–${hm(x.e)}) está ${why}.${alm?'':' Se for mesmo necessário, conta como hora extra.'}`,x.k==='ev'?['remarcar','ignorar']:['replanejar','ignorar'],x.task?.id||null,x.k==='ev'?x.id:null)}
   for(let a=0;a<it.length;a++){tot+=it[a].e-it[a].s;for(let b=a+1;b<it.length;b++)if(it[b].s<it[a].e){
    const x=it[a],y=it[b],both=x.k==='ev'&&y.k==='ev',p1=[x,y].some(z=>z.task&&z.task.pr===1);
    C(p1||both?'alta':'media',`ov-${p}-${d}-${x.id||x.task.id}-${y.id||y.task.id}-${x.s}-${y.s}`,`Choque de horário · ${br(d)} ${hm(Math.max(x.s,y.s))}`,
     `${nm}: “${x.t}” e “${y.t}” se sobrepõem.${both?' São dois compromissos: remarque um deles.':''}`,both?['remarcar','ignorar']:['replanejar','ignorar'],null,both?y.id:null)}}
-  if(tot>510)C('media',`ol-${p}-${d}`,`Sobrecarga · ${br(d)}`,`${nm} tem ${(tot/60).toFixed(1).replace('.',',')} h ocupadas no dia (limite 8,5 h).`,['replanejar','ignorar']);
+  if(cap&&tot>cap)C('media',`ol-${p}-${d}`,`Sobrecarga · ${br(d)}`,`${nm} tem ${h1(tot/60)} h ocupadas no dia, mas o expediente é de ${h1(cap/60)} h.`,['replanejar','ignorar']);
  }
+ for(const {a,n} of Object.values(axm))C('media',`ax-${a.id}-${n}`,`Compromissos durante ${a.t.toLowerCase()}`,`${nm} está em ${a.t.toLowerCase()} de ${br(a.from)} a ${br(a.to)} e ainda aparece em ${n} compromisso${n>1?'s':''} nesse período.`,['tirar','ignorar'],null,null,a.id);
  for(const t of T){
   if(t.due&&t.due<TODAY)C('alta',`od-${t.id}`,'Prazo vencido',`“${t.t}” venceu em ${br(t.due)} e não foi concluída.`,['concluir','novoprazo','reatribuir'],t.id);
   const a=t.due&&absOf(p,t.due);
@@ -313,7 +339,9 @@ function conflicts(p){
   if(dp&&dp.st!=='ok'&&dp.due&&t.due&&dp.due>t.due)C('media',`dp-${t.id}`,'Depende de tarefa que termina depois',`“${t.t}” (${br(t.due)}) depende de “${dp.t}”, que só termina em ${br(dp.due)}.`,['ajustar','ignorar'],t.id);
   if(!t.due)C('aviso',`nd-${t.id}`,'Sem prazo definido',`“${t.t}” não tem data de conclusão.`,['editar','ignorar'],t.id);
   const sch=t.sl.filter(b=>b.d>=TODAY).reduce((s,b)=>s+b.e-b.s,0)/60;
-  if(t.due&&t.due>=TODAY&&sch<t.h&&!a)C(t.pr===1?'alta':'aviso',`ns-${t.id}`,'Horas não reservadas na agenda',`“${t.t}” precisa de ${t.h} h e só ${sch.toFixed(1).replace('.',',')} h estão reservadas até o prazo.`,['replanejar','ignorar'],t.id);
+  const falta=t.h-sch,livre=t.due&&t.due>=TODAY&&falta>0&&!a?freeM(p,TODAY,t.due)/60:0;
+  if(t.due&&t.due>=TODAY&&falta>0&&!a&&falta>livre+.05)C(t.pr===1?'alta':'media',`nc-${t.id}-${t.due}`,'Não cabe no expediente até o prazo',`“${t.t}” ainda precisa de ${h1(falta)} h, mas ${nm} só tem ${h1(livre)} h livres no expediente até ${br(t.due)}.`,['caber','reatribuir','ignorar'],t.id);
+  else if(t.due&&t.due>=TODAY&&sch<t.h&&!a)C(t.pr===1?'alta':'aviso',`ns-${t.id}`,'Horas não reservadas na agenda',`“${t.t}” precisa de ${t.h} h e só ${sch.toFixed(1).replace('.',',')} h estão reservadas até o prazo.`,['replanejar','ignorar'],t.id);
  }
  const p1=T.filter(t=>t.pr===1);
  if(p1.length>1)C('media',`p1-${p}-${p1.length}`,`${p1.length} prioridades P1 ao mesmo tempo`,`${nm} tem ${p1.length} tarefas P1 abertas. Defina qual vem primeiro ou redistribua.`,['equipe','ignorar']);
@@ -329,10 +357,10 @@ function plan(p){
  for(const t of T){
   let need=Math.round(t.h*60);const lim=t.due&&t.due>=TODAY?t.due:add(TODAY,20);
   for(let d=TODAY;need>0&&d<=add(lim,20);d=add(d,1)){
-   if(!work(d)||absOf(p,d))continue;
+   if(!capOf(p,d))continue;
    if(d>lim&&t.due&&!warn.includes(t.t))warn.push(t.t);
    const busy=itemsOf(p,d).map(i=>[i.s,i.e]);
-   let slots=[[480,720],[780,1020]];
+   let slots=slotsOf(p,d);
    if(d===TODAY){const c=Math.ceil(st.now/30)*30;slots=slots.map(([a,b])=>[Math.max(a,c),b]).filter(([a,b])=>b>a)}
    for(const[bs,be]of busy)slots=slots.flatMap(([a,b])=>be<=a||bs>=b?[[a,b]]:[[a,bs],[be,b]].filter(([x,y])=>y-x>=30));
    for(const[a,b]of slots){if(need<=0)break;const len=Math.min(b-a,need);t.sl.push({d,s:a,e:a+len});need-=len;n++}
@@ -347,6 +375,12 @@ function act(a,c){
  if(a==='ignorar')st.ign.push(c.key);
  if(a==='replanejar')return plan(c.p);
  if(a==='concluir'){t.st='ok';t.done=TODAY;toast('Tarefa concluída')}
+ if(a==='tirar'){const ab=st.abs.find(x=>x.id===c.aid);let n=0;if(ab){st.ev.forEach(e=>{if(e.d>=ab.from&&e.d<=ab.to&&e.d>=TODAY&&e.who.includes(c.p)){e.who=e.who.filter(w=>w!==c.p);n++}});st.ev=st.ev.filter(e=>e.who.length)}
+  toast(`${pp(c.p).n.split(' ')[0]} saiu de ${n} compromisso${n>1?'s':''} durante a ausência`)}
+ if(a==='caber'){const sch=t.sl.filter(b=>b.d>=TODAY).reduce((s,b)=>s+b.e-b.s,0);let need=t.h*60-sch,d=TODAY;
+  for(let i=0;i<400;i++,d=add(d,1)){need-=freeSlots(t.p,d).reduce((s,[x,y])=>s+y-x,0);if(need<=0)break}
+  if(need>0){toast('Não há espaço livre no próximo ano: reatribua ou reduza as horas');return}
+  t.due=d;toast(`Novo prazo: ${br(d)} (primeiro dia em que as ${h1(t.h-sch/60)} h cabem)`)}
  if(a==='novoprazo'){t.due=nextWork(nextWork(TODAY));toast(`Novo prazo: ${br(t.due)}`)}
  if(a==='antecipar'){const ab=absOf(t.p,t.due);t.due=prevWork(ab.from);toast(`Prazo antecipado para ${br(t.due)}`)}
  if(a==='sexta'){let d=t.due;while(!work(d))d=add(d,-1);t.due=d;toast(`Prazo movido para ${DW[dow(d)]} ${br(d)}`)}
@@ -356,7 +390,7 @@ function act(a,c){
  if(a==='equipe'){st.tab='equipe'}
  save();render();
 }
-const ACT={ignorar:'Ignorar',replanejar:'Replanejar',concluir:'Concluir',novoprazo:'Novo prazo',antecipar:'Antecipar prazo',sexta:'Mover p/ dia útil',ajustar:'Ajustar prazo',reatribuir:'Reatribuir',editar:'Definir prazo',remarcar:'Remarcar',equipe:'Ver equipe'};
+const ACT={tirar:'Tirar dos compromissos',caber:'Prazo em que cabe',ignorar:'Ignorar',replanejar:'Replanejar',concluir:'Concluir',novoprazo:'Novo prazo',antecipar:'Antecipar prazo',sexta:'Mover p/ dia útil',ajustar:'Ajustar prazo',reatribuir:'Reatribuir',editar:'Definir prazo',remarcar:'Remarcar',equipe:'Ver equipe'};
 
 const chip=pr=>`<span class="chip c${pr}">P${pr}</span>`;
 const avat=(id,sz=30)=>{const p=pp(id);return `<span class="av" style="background:${p.c};width:${sz}px;height:${sz}px">${p.id}</span>`};
@@ -455,16 +489,48 @@ function vConf(){
 function vEquipe(){
  return `<p class="demo">Todos veem a agenda de todos. Toque em um nome para abrir a agenda da pessoa.</p><div class="team">${PEOPLE.map(p=>{
   const it=itemsOf(p.id,TODAY),cur=it.find(i=>i.s<=st.now&&i.e>st.now),nx=it.find(i=>i.s>st.now),ab=absOf(p.id,TODAY);
-  let d=TODAY;while(dow(d)!==1)d=add(d,-1);let h=0;for(let i=0;i<5;i++)h+=itemsOf(p.id,add(d,i)).reduce((s,x)=>s+x.e-x.s,0)/60;
-  const open=st.tasks.filter(t=>t.p===p.id&&t.st!=='ok'),cf=conflicts(p.id).length,pct=Math.round(h/40*100);
+  let d=TODAY;while(dow(d)!==1)d=add(d,-1);let h=0,cap=0;for(let i=0;i<7;i++){h+=itemsOf(p.id,add(d,i)).reduce((s,x)=>s+x.e-x.s,0)/60;cap+=capOf(p.id,add(d,i))/60}
+  const open=st.tasks.filter(t=>t.p===p.id&&t.st!=='ok'),cf=conflicts(p.id).length,pct=cap?Math.round(h/cap*100):(h?999:0),lv=freeM(p.id,TODAY,add(d,6))/60;
   const nextAb=st.abs.find(a=>a.p===p.id&&a.to>=TODAY);
   return `<div class="pc"><div class="hd">${avat(p.id,40)}<div><b>${esc(p.n)}</b><div class="meta">${esc(p.r)}</div></div></div>
    <div class="now">${ab?esc(ab.t):cur?`Agora: ${esc(cur.t)} até ${hm(cur.e)}`:`Livre agora${nx?` · próximo ${hm(nx.s)} ${esc(nx.t)}`:''}`}</div>
-   <div class="row" style="grid-template-columns:5.5em minmax(0,1fr) 3em"><span>Semana</span><span class="trk"><i style="width:${Math.min(100,pct)}%;background:${pct>100?'var(--red)':'var(--bar)'}"></i></span><span class="num">${pct}%</span></div>
+   <div class="row" style="grid-template-columns:5.5em minmax(0,1fr) 3em"><span>Semana</span><span class="trk"><i style="width:${Math.min(100,pct)}%;background:${pct>100?'var(--red)':'var(--bar)'}"></i></span><span class="num">${pct>200?'200+':pct}%</span></div>
+   <div class="meta">Expediente na semana ${h1(cap)} h · ${h1(h)} h ocupadas · <b>${h1(lv)} h livres</b> até domingo</div>
    <div class="meta">${open.length} tarefas abertas · ${open.filter(t=>t.pr===1).length} P1 · <span style="color:${cf?'var(--amber)':''};font-weight:${cf?700:400}">${cf} conflitos</span>${nextAb?` · ${esc(nextAb.t)} ${br(nextAb.from)}–${br(nextAb.to)}`:''}</div>
-   <div class="ft" style="justify-content:flex-start"><button class="b sm" data-see="${p.id}">Ver agenda</button><button class="b sm" data-plan="${p.id}">Replanejar</button></div></div>`}).join('')}</div>${vAus()}${LIVE&&Sync.isAdmin()?Sync.accessPanel():''}`;
+   <div class="ft" style="justify-content:flex-start"><button class="b sm" data-see="${p.id}">Ver agenda</button><button class="b sm" data-plan="${p.id}">Replanejar</button></div></div>`}).join('')}</div>${vExp()}${vAus()}${LIVE&&Sync.isAdmin()?Sync.accessPanel():''}`;
 }
 
+const canExp=id=>!LIVE||Sync.isAdmin()||(id!=='time'&&id===st.me);
+function vExp(){const own=PEOPLE.filter(p=>expDoc(p.id));
+ return `<h2 style="margin-top:24px">Expediente</h2><p class="demo">Base dos alertas de sobrecarga, de compromisso fora do horário e de tarefa que não cabe até o prazo. O replanejamento automático só reserva horas dentro do expediente.</p>
+ <ul class="dl"><li><span><b>Padrão do time</b><br><span class="meta">${esc(expResumo(teamExp()))}</span></span>${canExp('time')?'<button class="b sm" data-exp="time">Editar</button>':''}</li>
+ ${own.map(p=>`<li><span>${avat(p.id,24)} <b>${esc(p.n)}</b><br><span class="meta">${esc(expResumo(expDoc(p.id)))}</span></span>${canExp(p.id)?`<button class="b sm" data-exp="${p.id}">Editar</button>`:''}</li>`).join('')}</ul>
+ <div class="ft" style="justify-content:flex-start"><button class="b" data-exp="novo">+ Expediente diferente para uma pessoa</button></div>`}
+function expForm(id){const f=$('frm'),novo=id==='novo',base=(!novo&&expDoc(id))||teamExp(),D=base.d||{};
+ const opts=PEOPLE.filter(p=>!expDoc(p.id)&&canExp(p.id));
+ if(novo&&!opts.length){toast(LIVE?'Você só pode criar o seu próprio expediente':'Todos já têm expediente próprio');return}
+ const row=w=>{const j=D[w],v=j||J8;return `<div class="xd" data-w="${w}"><label class="xk"><input type="checkbox" id="x-on-${w}" ${j?'checked':''}> ${DW[w]}</label>
+  <input type="time" id="x-a-${w}" value="${hm(v.a)}" aria-label="Entrada ${DW[w]}"><input type="time" id="x-b-${w}" value="${hm(v.b)}" aria-label="Saída ${DW[w]}">
+  <span class="meta">almoço</span><input type="time" id="x-ai-${w}" value="${v.ai!=null?hm(v.ai):''}" aria-label="Almoço de ${DW[w]}"><input type="time" id="x-af-${w}" value="${v.af!=null?hm(v.af):''}" aria-label="Almoço até ${DW[w]}"></div>`};
+ f.innerHTML=`<h2>Expediente${id==='time'?' padrão do time':novo?' individual':' de '+esc(pp(id).n.split(' ')[0])}</h2>
+ ${novo?`<label class="f" for="x-p">Pessoa<select id="x-p">${opts.map(p=>`<option value="${p.id}" ${p.id===st.me?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label><p class="meta">Começa igual ao padrão do time; ajuste o que for diferente.</p>`:''}
+ <div class="xh"><span>Dia</span><span>Entrada<br>Almoço de</span><span>Saída<br>Almoço até</span></div>
+ ${DOW7.map(row).join('')}
+ <p class="meta">Sem almoço: deixe os dois campos de almoço vazios.</p>
+ <div class="ft" style="justify-content:flex-start"><button type="button" class="b sm" data-xcopy="1">Copiar segunda para ter–sex</button>${!novo&&id!=='time'?'<button type="button" class="b sm" data-xdel="1">Voltar ao padrão do time</button>':''}</div>
+ <div class="ft"><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
+ f.onclick=e=>{if(e.target.closest('[data-x]'))$('dlg').close();
+  if(e.target.closest('[data-xcopy]'))for(const w of [2,3,4,5]){$('x-on-'+w).checked=$('x-on-1').checked;for(const k of ['a','b','ai','af'])$(`x-${k}-${w}`).value=$('x-'+k+'-1').value}
+  if(e.target.closest('[data-xdel]')&&confirm('Voltar ao expediente padrão do time?')){st.exp=st.exp.filter(x=>x.id!==id);save();$('dlg').close();render();toast('Agora segue o padrão do time')}};
+ f.onsubmit=e=>{e.preventDefault();const d={};
+  for(const w of DOW7){if(!$('x-on-'+w).checked)continue;const g=k=>$(`x-${k}-${w}`).value,a=g('a'),b=g('b'),ai=g('ai'),af=g('af');
+   if(!a||!b||toM(b)<=toM(a)){toast(`Confira entrada e saída de ${DW[w]}`);return}
+   const j={a:toM(a),b:toM(b),ai:null,af:null};
+   if(ai||af){if(!ai||!af||toM(af)<=toM(ai)||toM(ai)<j.a||toM(af)>j.b){toast(`Confira o almoço de ${DW[w]}`);return}j.ai=toM(ai);j.af=toM(af)}
+   d[w]=j}
+  if(id==='time'&&!Object.keys(d).length){toast('Marque pelo menos um dia de trabalho');return}
+  const key=novo?$('x-p').value:id;st.exp=(st.exp||[]).filter(x=>x.id!==key);st.exp.push({id:key,d});save();$('dlg').close();render();toast('Expediente salvo')};
+ $('dlg').showModal()}
 function vAus(){const L=st.abs.filter(a=>a.to>=add(TODAY,-30)).sort((a,b)=>a.from.localeCompare(b.from));
  return `<h2 style="margin-top:24px">Férias e ausências</h2><p class="demo">Entram no alerta de conflito: tarefa com prazo durante a ausência.</p>
  ${L.length?`<ul class="dl">${L.map(a=>`<li><span>${avat(a.p,24)} <b>${esc(pp(a.p).n)}</b> · ${esc(a.t)}<br><span class="meta">${br(a.from)}/${a.from.slice(0,4)} a ${br(a.to)}/${a.to.slice(0,4)}</span></span><button class="b sm" data-delabs="${esc(a.id)}" aria-label="Remover ausência">Remover</button></li>`).join('')}</ul>`:'<p class="meta">Nenhuma ausência cadastrada.</p>'}
@@ -781,6 +847,7 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-copy]')){const t=st.rep.kind==='horas'?hText():repText();navigator.clipboard?.writeText(t).then(()=>toast('Resumo copiado. Cole no WhatsApp ou no e-mail.'),()=>toast('Não foi possível copiar aqui'))||toast('Não foi possível copiar aqui')}
  else if(x=g('[data-newgrp]'))newGroup();
  else if(x=g('[data-newabs]'))absForm();
+ else if(x=g('[data-exp]'))expForm(x.dataset.exp);
  else if(x=g('[data-delabs]')){if(confirm('Remover esta ausência?')){st.abs=st.abs.filter(a=>a.id!==x.dataset.delabs);save();render()}}
  else if(LIVE&&Sync.click(e)){}
  else if(x=g('[data-reset]')){st=seed();save();render();toast('Exemplo restaurado')}
@@ -790,8 +857,8 @@ document.addEventListener('change',e=>{if(e.target.id==='er'&&$('eu'))$('eu').va
 // ---------- Banco de dados compartilhado (Firebase). Só roda no site publicado com firebase-config.js preenchido.
 const Sync=(()=>{
  const V='10.12.2',CDN=`https://www.gstatic.com/firebasejs/${V}/`;
- const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos'};
- let fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
+ const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos',exp:'expediente'};
+ let expOff=false,fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
  const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v??null);
  const clean=x=>JSON.parse(JSON.stringify(x));
  const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$('dlg').open)render();else later()},120)};
@@ -858,20 +925,20 @@ const Sync=(()=>{
     if(k==='groups'&&!docs.length)st.groups=GRP0.map(g=>({...g,m:[...g.m]}));else st[k]=docs;
     synced[k]=new Map(docs.map(x=>[x.id,stab(x)]));
     if(!sn.metadata.fromCache)ready.add(k);pend=sn.metadata.hasPendingWrites?1:0;later()},
-    x=>{err=em(x);later()}));
+    x=>{if(k==='exp'){expOff=true;ready.add(k)}else err=em(x);later()}));
   }
   if(member.admin)subs.push(fb.F.onSnapshot(fb.F.collection(fb.db,'membros'),sn=>{st.members=sn.docs.map(d=>({id:d.id,...d.data()}));later()},()=>{}));
   render();
  }
  function push(){if(!fb||!member)return;const {F,db}=fb;
   for(const [k,c] of Object.entries(COLS)){
-   if(k==='groups'&&!ready.has(k))continue;
+   if((k==='groups'||k==='exp')&&!ready.has(k)||k==='exp'&&expOff)continue;
    const cur=new Map((st[k]||[]).map(x=>[x.id,x])),old=synced[k]||new Map();
    cur.forEach((x,id)=>{const j=stab(x);if(old.get(id)!==j){old.set(id,j);F.setDoc(F.doc(db,c,id),clean(x)).catch(x=>{err=em(x);toast(err)})}});
    [...old.keys()].forEach(id=>{if(!cur.has(id)){old.delete(id);F.deleteDoc(F.doc(db,c,id)).catch(x=>{err=em(x);toast(err)})}});
    synced[k]=old}}
  function footer(){const ok=online&&ready.size>=Object.keys(COLS).length;
-  return `<span class="sync" style="background:${!online?'var(--amber)':ok?'var(--green)':'var(--line)'}"></span>${!online?'Sem internet: você pode continuar usando; as mudanças vão para o time quando a conexão voltar.':ok?'Sincronizado com o time.':'Conectando ao banco de dados…'}${err?` <b style="color:var(--red)">${esc(err)}</b>`:''}
+  return `<span class="sync" style="background:${!online?'var(--amber)':ok?'var(--green)':'var(--line)'}"></span>${!online?'Sem internet: você pode continuar usando; as mudanças vão para o time quando a conexão voltar.':ok?'Sincronizado com o time.':'Conectando ao banco de dados…'}${err?` <b style="color:var(--red)">${esc(err)}</b>`:''}${expOff&&member?.admin?' <b style="color:var(--amber)">Expediente salvo só neste aparelho: inclua \'expediente\' nas regras do Firebase.</b>':''}
   · ${esc(mail())} <button class="b sm" id="inst" ${instEv?'':'hidden'}>Instalar app</button> <button class="b sm" data-news="1">Versão ${APP_VER} · novidades</button>`}
  const isAdmin=()=>!!member?.admin;
  function accessPanel(){const M=(st.members||[]).slice().sort((a,b)=>a.id.localeCompare(b.id));
