@@ -289,8 +289,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.14',APP_DATE='11/12/2026';
-const CHANGES=[['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.15',APP_DATE='11/12/2026';
+const CHANGES=[['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -399,6 +399,9 @@ const ACT={tirar:'Tirar dos compromissos',caber:'Prazo em que cabe',ignorar:'Ign
 const chip=pr=>`<span class="chip c${pr}">P${pr}</span>`;
 const avat=(id,sz=30)=>{const p=pp(id);return `<span class="av" style="background:${p.c};width:${sz}px;height:${sz}px">${p.id}</span>`};
 const cfTasks=new Set();
+const APPURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
+const waP1=a=>{const t=tk(a.tid);if(!t)return'#';const txt=`🚨 *ALERTA P1 ACIONADO*\n${t.t}\nMotivo: ${a.why}\nResponsável: ${pp(t.p).n}\nAcionado por ${pp(a.by).n} às ${hm(a.at)} (${br(a.d||TODAY)})\nDê “Ciente” no app${APPURL()?': '+APPURL():'.'}`;return 'https://wa.me/?text='+encodeURIComponent(txt)};
+const waBtn=(a,cls)=>`<a class="${cls}" href="${waP1(a)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Avisar no WhatsApp</a>`;
 
 function andon(){
  return st.alerts.map(a=>{const t=tk(a.tid);if(!t||t.st==='ok')return '';
@@ -408,7 +411,7 @@ function andon(){
   return `<div class="andon ${acked?'ok':''}"><span class="lamp" style="${acked?'background:var(--red);box-shadow:none;animation:none':''}"></span>
   <div class="tx"><b>P1 · ${esc(t.t)}</b><div style="font-size:14px">${esc(a.why)} · acionada por ${esc(by.n)} às ${hm(a.at)} · responsável ${esc(pp(t.p).n)} · há ${mins<120?mins+' min':Math.floor(mins/60)+' h'}${a.d&&a.d!==TODAY?' ('+br(a.d)+')':''}</div>
   <div style="font-size:14px;margin-top:4px">Ciente: ${Object.keys(a.acks).length}/${rec.length} &nbsp;${who}${late?` · <b>escalado para ${esc(pp('MS').n)}</b> (responsável sem ciente há 15 min)`:''}</div></div>
-  ${acked?'':`<button class="b w" data-ack="${a.id}">Ciente</button>`}${LIVE?'':`<button class="b sm" data-tick="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">+15 min</button>`}</div>`}).join('');
+  ${acked?'':`<button class="b w" data-ack="${a.id}">Ciente</button>`}${waBtn(a,'b sm" style="background:transparent;color:inherit;border-color:currentColor;text-decoration:none')}${LIVE?'':`<button class="b sm" data-tick="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">+15 min</button>`}</div>`}).join('');
 }
 
 // ---------- Sugestões de tarefa: quem não é administrador sugere; o responsável aceita ou recusa
@@ -854,8 +857,13 @@ function p1form(){
  f.onclick=e=>{if(e.target.closest('[data-x]'))$('dlg').close()};
  f.onsubmit=e=>{e.preventDefault();const t=$('qt').value.trim();if(!t)return;
   const id=uid('t');st.tasks.push({id,t,p:$('qp').value,pr:1,st:'ni',start:TODAY,due:TODAY,h:2,proj:'Urgente',tipo:'fab',sl:[],dep:null});
-  st.alerts.unshift({id:uid('a'),tid:id,by:st.me,at:st.now,d:TODAY,ts:Date.now(),mins:0,why:$('qw').value,acks:{},esc:false});
-  save();$('dlg').close();st.tab='hoje';render();toast(LIVE?'Alerta P1 registrado: aparece no topo do app de todo o time':'Alerta P1 enviado para os 5 celulares do time')};
+  const al={id:uid('a'),tid:id,by:st.me,at:st.now,d:TODAY,ts:Date.now(),mins:0,why:$('qw').value,acks:{},esc:false};st.alerts.unshift(al);
+  save();st.tab='hoje';render();
+  f.onsubmit=e=>{e.preventDefault();$('dlg').close()};
+  f.innerHTML=`<h2 style="color:var(--red)">Alerta P1 acionado</h2><p>${LIVE?'O alerta já aparece no topo do app de todo o time.':'Alerta enviado para os celulares do time (exemplo).'}</p>
+  <p class="meta">Para garantir que todos vejam agora, avise também no grupo do WhatsApp: toque no botão, escolha o grupo do time e envie. A mensagem já vem pronta.</p>
+  <div class="ft"><button class="b" type="submit">Fechar</button>${waBtn(al,'b')}</div>`;
+  const w=f.querySelector('a');w.style.cssText+=';background:#25D366;color:#fff;border-color:#25D366';w.addEventListener('click',()=>setTimeout(()=>$('dlg').close(),300))};
  $('dlg').showModal();
 }
 
