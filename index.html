@@ -179,13 +179,18 @@ select.b{min-height:40px}
 const LIVE=!!window.FB_CONFIG&&!window.claude;// com Firebase configurado e fora do Claude = dados reais do time
 const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 let TODAY='2026-12-10';
-const PEOPLE=[{id:'MS',n:'Marcio Santos',r:'Coordenador',c:'#1A2B7C'},{id:'VS',n:'Vilmaik Souza',r:'Analista de Processo',c:'#0B7FC1'},{id:'FR',n:'Fabiano Rominho',r:'Especialista de Dispositivos',c:'#0087BD'},{id:'WS',n:'Wellington Silva',r:'Especialista de Estamparia',c:'#2E9E4F'},{id:'WA',n:'Wagner Alves',r:'Especialista de Solda',c:'#B27A0F'},{id:'CL',n:'Cintia Lima',r:'Estagiária de Engenharia',c:'#5A6B9A'}];
+const PEOPLE0=[{id:'MS',n:'Marcio Santos',r:'Coordenador',c:'#1A2B7C',coord:true},{id:'VS',n:'Vilmaik Souza',r:'Analista de Processo',c:'#0B7FC1'},{id:'FR',n:'Fabiano Rominho',r:'Especialista de Dispositivos',c:'#0087BD'},{id:'WS',n:'Wellington Silva',r:'Especialista de Estamparia',c:'#2E9E4F'},{id:'WA',n:'Wagner Alves',r:'Especialista de Solda',c:'#B27A0F'},{id:'CL',n:'Cintia Lima',r:'Estagiária de Engenharia',c:'#5A6B9A'}];
+// Equipe editável pelo administrador: st.team (vazio = cadastro inicial). PEOPLE = ativos; ALLP = todos (inclui inativos, para histórico)
+const PEOPLE=PEOPLE0.map(x=>({...x})),ALLP=PEOPLE0.map(x=>({...x}));
+const applyTeam=()=>{const L=(st?.team?.length?st.team:PEOPLE0).map(x=>({...x}));ALLP.splice(0,ALLP.length,...L);PEOPLE.splice(0,PEOPLE.length,...L.filter(x=>!x.off))};
+const coordId=()=>(PEOPLE.find(p=>p.coord)||PEOPLE.find(p=>p.id==='MS')||PEOPLE[0]).id;
+const CORES=['#1A2B7C','#0B7FC1','#0087BD','#2E9E4F','#C0392B','#8E44AD','#E39B17','#6B6B6B','#00ADEF','#D35400'];
 const PJ=['Ação 8D','Lucid','Stellantis','Solda WR','Layout','Urgente'];
 // Lista de projetos: nasce dos projetos já digitados nas tarefas (os mais usados primeiro)
 const projList=()=>{const n={};for(const t of st.tasks){const x=(t.proj||'').trim();if(x)n[x]=(n[x]||0)+1}if(!LIVE)PJ.forEach(x=>n[x]=n[x]||0);
  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b,'pt-BR'))};
 const projNorm=x=>{x=(x||'').replace(/\s+/g,' ').trim();return projList().find(y=>y.toLocaleLowerCase('pt-BR')===x.toLocaleLowerCase('pt-BR'))||x};
-const pp=id=>PEOPLE.find(p=>p.id===id)||PEOPLE[0];
+const pp=id=>ALLP.find(p=>p.id===id)||{id:String(id||'?'),n:String(id||'?'),r:'',c:'#6B6B6B'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const S=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -289,16 +294,16 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.17.1',APP_DATE='11/12/2026';
-const CHANGES=[['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.18',APP_DATE='11/12/2026';
+const CHANGES=[['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(LIVE){// dados reais: só as preferências ficam no aparelho; tarefas, compromissos etc. vêm do Firebase
- const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[],exp:[],sug:[]}}
+ const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[],exp:[],sug:[],team:[]}}
 else if(!st||!st.tasks)st=window.claude?.hot?.data?.tasks?window.claude.hot.data:seed();
-st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];st.sug=st.sug||[];
+st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];st.sug=st.sug||[];st.team=st.team||[];applyTeam();
 if(!LIVE){const base=seed();// migração: completa campos novos sem apagar o que a pessoa lançou
  st.tasks.forEach(t=>{if(!t.tipo)t.tipo=(base.tasks.find(b=>b.id===t.id)||{}).tipo||'proj';if(!t.sl)t.sl=[]});
  st.ev.forEach(e=>{if(!e.tipo)e.tipo=(base.ev.find(b=>b.id===e.id)||{}).tipo||'reu'});
@@ -438,7 +443,7 @@ function andon(){
   const who=rec.map(p=>`<span title="${esc(p.n)}" style="opacity:${a.acks[p.id]?1:.35}">${avat(p.id,24)}</span>`).join(' ');
   return `<div class="andon ${acked?'ok':''}"><span class="lamp" style="${acked?'background:var(--red);box-shadow:none;animation:none':''}"></span>
   <div class="tx"><b>P1 · ${esc(t.t)}</b><div style="font-size:14px">${esc(a.why)} · acionada por ${esc(by.n)} às ${hm(a.at)} · responsável ${esc(pp(t.p).n)} · há ${mins<120?mins+' min':Math.floor(mins/60)+' h'}${a.d&&a.d!==TODAY?' ('+br(a.d)+')':''}</div>
-  <div style="font-size:14px;margin-top:4px">Ciente: ${Object.keys(a.acks).length}/${rec.length} &nbsp;${who}${late?` · <b>escalado para ${esc(pp('MS').n)}</b> (responsável sem ciente há 15 min)`:''}</div></div>
+  <div style="font-size:14px;margin-top:4px">Ciente: ${Object.keys(a.acks).length}/${rec.length} &nbsp;${who}${late?` · <b>escalado para ${esc(pp(coordId()).n)}</b> (responsável sem ciente há 15 min)`:''}</div></div>
   ${acked?'':`<button class="b w" data-ack="${a.id}">Ciente</button>`}${waBtn(a,'b sm" style="background:transparent;color:inherit;border-color:currentColor;text-decoration:none')}${canEnd(a)?`<button class="b sm" data-aend="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">Encerrar alerta</button>`:''}${LIVE?'':`<button class="b sm" data-tick="${a.id}" style="background:transparent;color:inherit;border-color:currentColor">+15 min</button>`}</div>`}).join('');
 }
 
@@ -551,9 +556,37 @@ function vEquipe(){
    <div class="row" style="grid-template-columns:5.5em minmax(0,1fr) 3em"><span>Semana</span><span class="trk"><i style="width:${Math.min(100,pct)}%;background:${pct>100?'var(--red)':'var(--bar)'}"></i></span><span class="num">${pct>200?'200+':pct}%</span></div>
    <div class="meta">Expediente na semana ${h1(cap)} h · ${h1(h)} h ocupadas · <b>${h1(lv)} h livres</b> até domingo</div>
    <div class="meta">${open.length} tarefas abertas · ${open.filter(t=>t.pr===1).length} P1 · <span style="color:${cf?'var(--amber)':''};font-weight:${cf?700:400}">${cf} conflitos</span>${nextAb?` · ${esc(nextAb.t)} ${br(nextAb.from)}–${br(nextAb.to)}`:''}</div>
-   <div class="ft" style="justify-content:flex-start"><button class="b sm" data-see="${p.id}">Ver agenda</button><button class="b sm" data-plan="${p.id}">Replanejar</button></div></div>`}).join('')}</div>${vExp()}${vAus()}${LIVE&&Sync.isAdmin()?Sync.accessPanel():''}`;
+   <div class="ft" style="justify-content:flex-start"><button class="b sm" data-see="${p.id}">Ver agenda</button><button class="b sm" data-plan="${p.id}">Replanejar</button></div></div>`}).join('')}</div>${vExp()}${vAus()}${vTeamAdm()}${LIVE&&Sync.isAdmin()?Sync.accessPanel():''}`;
 }
 
+function vTeamAdm(){if(!ADM())return'';
+ return `<h2 style="margin-top:24px">Cadastro da equipe</h2><p class="demo">Só administradores veem esta parte. Pessoa inativa some das listas, mas o histórico dela fica nos relatórios.</p>
+ <ul class="dl">${ALLP.map(p=>`<li><span style="opacity:${p.off?.5:1}">${avat(p.id,28)} <b>${esc(p.n)}</b>${p.coord?' <span class="chip out">Coordenador</span>':''}${p.off?' <span class="chip">Inativo</span>':''}<br><span class="meta">${esc(p.r||'')}</span></span><button class="b sm" data-pes="${esc(p.id)}">Editar</button></li>`).join('')}</ul>
+ <div class="ft" style="justify-content:flex-start"><button class="b" data-pes="novo">+ Nova pessoa</button></div>`}
+function pesForm(id){const novo=id==='novo',p=novo?{id:'',n:'',r:'',c:CORES[ALLP.length%CORES.length]}:{...pp(id)},f=$('frm');
+ f.innerHTML=`<h2>${novo?'Nova pessoa':'Editar '+esc(p.n.split(' ')[0])}</h2>
+ <label class="f" for="pe-n">Nome completo<input id="pe-n" required value="${esc(p.n)}" placeholder="Ex.: Ana Paula Ferreira"></label>
+ <div class="g2"><label class="f" for="pe-r">Função<input id="pe-r" value="${esc(p.r||'')}" placeholder="Ex.: Analista de Processo"></label>
+ <label class="f" for="pe-i">Iniciais<input id="pe-i" maxlength="3" value="${esc(p.id)}" ${novo?'':'disabled'} placeholder="Ex.: AF" style="text-transform:uppercase"></label></div>
+ <div class="f"><span>Cor</span><div class="ck">${CORES.map(c=>`<label><input type="radio" name="pe-c" value="${c}" ${c===p.c?'checked':''}><span class="av" style="background:${c};width:24px;height:24px"></span></label>`).join('')}</div></div>
+ <label class="ck" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="pe-co" ${p.coord?'checked':''}> Coordenador (recebe o escalonamento do P1 sem ciente em 15 min)</label>
+ ${novo?'':`<label class="ck" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="pe-on" ${p.off?'':'checked'}> Ativo na equipe</label>`}
+ ${novo?'<p class="meta">Depois de salvar, libere o e-mail da pessoa em “Acessos ao app” e escolha o nome dela.</p>':''}
+ <div class="ft"><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
+ if(novo)$('pe-n').oninput=()=>{if(!$('pe-i').dataset.t)$('pe-i').value=$('pe-n').value.trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase()};
+ if(novo)$('pe-i').oninput=()=>$('pe-i').dataset.t='1';
+ f.onclick=e=>{if(e.target.closest('[data-x]'))$('dlg').close()};
+ f.onsubmit=e=>{e.preventDefault();const n=$('pe-n').value.trim().replace(/\s+/g,' ');if(!n)return;
+  const T=(st.team.length?st.team:PEOPLE0).map(x=>({...x}));let pid=p.id;
+  if(novo){pid=$('pe-i').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(pid.length<2){toast('Coloque 2 ou 3 letras nas iniciais');return}if(T.some(x=>x.id===pid)){toast(`Já existe alguém com as iniciais ${pid}. Use outras.`);return}}
+  const off=novo?false:!$('pe-on').checked;
+  if(off&&!p.off){const ab=st.tasks.filter(t=>t.p===pid&&t.st!=='ok').length;if(ab&&!confirm(`${p.n.split(' ')[0]} tem ${ab} tarefa(s) aberta(s). Inativar mesmo assim? As tarefas continuam no nome dela até você reatribuir.`))return}
+  const o={id:pid,n,r:$('pe-r').value.trim(),c:(f.querySelector('[name=pe-c]:checked')||{}).value||p.c,coord:$('pe-co').checked,...(off?{off:true}:{})};
+  if(o.coord)T.forEach(x=>{if(x.id!==pid)delete x.coord});
+  const i=T.findIndex(x=>x.id===pid);if(i<0)T.push(o);else T[i]=o;st.team=T;
+  if(novo){const g1=st.groups.find(g=>g.id==='g1');if(g1&&!g1.m.includes(pid))g1.m.push(pid)}
+  applyTeam();save();$('dlg').close();render();toast(novo?`${n.split(' ')[0]} adicionado(a) à equipe`:'Cadastro atualizado')};
+ $('dlg').showModal()}
 const canExp=id=>!LIVE||Sync.isAdmin()||(id!=='time'&&id===st.me);
 function vExp(){const own=PEOPLE.filter(p=>expDoc(p.id));
  return `<h2 style="margin-top:24px">Expediente</h2><p class="demo">Base dos alertas de sobrecarga, de compromisso fora do horário e de tarefa que não cabe até o prazo. O replanejamento automático só reserva horas dentro do expediente.</p>
@@ -799,7 +832,7 @@ function relHead(){const r=st.rep;
 
 const TABS=[['hoje','Hoje'],['agenda','Agenda'],['gantt','Gantt'],['conflitos','Conflitos'],['equipe','Equipe'],['relatorio','Relatório']];
 let curConf=[];
-function render(){
+function render(){applyTeam();
  if(!TABS.some(t=>t[0]===st.tab))st.tab='hoje';
  const nc=conflicts(st.me).filter(c=>c.sev==='alta').length;
  $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${st.tab===k}" data-tab="${k}">${l}${k==='conflitos'&&nc?`<span class="cnt">${nc}</span>`:''}${k==='hoje'&&(st.sug.some(x=>x.p===st.me&&!x.rec)||myAv().length)?`<span class="cnt">${st.sug.filter(x=>x.p===st.me&&!x.rec).length+myAv().length}</span>`:''}</button>`).join('');
@@ -922,6 +955,7 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-newgrp]'))newGroup();
  else if(sugAct(e)){}
  else if(x=g('[data-newabs]'))absForm();
+ else if(x=g('[data-pes]'))pesForm(x.dataset.pes);
  else if(x=g('[data-exp]'))expForm(x.dataset.exp);
  else if(x=g('[data-delabs]')){if(confirm('Remover esta ausência?')){st.abs=st.abs.filter(a=>a.id!==x.dataset.delabs);save();render()}}
  else if(LIVE&&Sync.click(e)){}
@@ -934,7 +968,7 @@ const Sync=(()=>{
  const V='10.12.2',CDN=`https://www.gstatic.com/firebasejs/${V}/`;
  const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos'};
  // o expediente vai junto na coleção 'grupos' (docs 'exp-<id>' com exp:1), que as regras já liberam
- const rows=k=>k==='tasks'?[...st.tasks,...(st.sug||[]).map(x=>({...x,sug:1}))]:k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d}))];
+ const rows=k=>k==='tasks'?[...st.tasks,...(st.sug||[]).map(x=>({...x,sug:1}))]:k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d})),...(st.team||[]).map((x,i)=>({...x,id:'pes-'+x.id,pes:1,o:i}))];
  let fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
  const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v??null);
  const clean=x=>JSON.parse(JSON.stringify(x));
@@ -1001,7 +1035,7 @@ const Sync=(()=>{
   for(const [k,c] of Object.entries(COLS)){
    subs.push(fb.F.onSnapshot(fb.F.collection(fb.db,c),{includeMetadataChanges:true},sn=>{
     const docs=sn.docs.map(d=>({...d.data(),id:d.id}));
-    if(k==='groups'){const g=docs.filter(x=>!x.exp);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}))}else if(k==='tasks'){st.tasks=docs.filter(x=>!x.sug);st.sug=docs.filter(x=>x.sug).map(({sug,...x})=>x)}else st[k]=docs;
+    if(k==='groups'){const g=docs.filter(x=>!x.exp&&!x.pes);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}));st.team=docs.filter(x=>x.pes).map(({pes,id,...x})=>({...x,id:id.slice(4)})).sort((a,b)=>(a.o??99)-(b.o??99));applyTeam()}else if(k==='tasks'){st.tasks=docs.filter(x=>!x.sug);st.sug=docs.filter(x=>x.sug).map(({sug,...x})=>x)}else st[k]=docs;
     synced[k]=new Map(docs.map(x=>[x.id,stab(x)]));
     if(!sn.metadata.fromCache)ready.add(k);pend=sn.metadata.hasPendingWrites?1:0;later()},
     x=>{err=em(x);later()}));
