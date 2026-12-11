@@ -1,5 +1,5 @@
 // A cada versão nova do app, troque o número abaixo: é ele que faz aparecer o aviso "Atualizar agora".
-const CACHE_NAME = 'agenda-ep-v1.17';
+const CACHE_NAME = 'agenda-ep-v1.17.1';
 const EXT_OK = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 const APP_SHELL = ['./', './index.html', './firebase-config.js', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
