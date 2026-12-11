@@ -1,0 +1,30 @@
+rules_version = '2';
+// Regras de segurança da Agenda inteligente da engenharia.
+// ANTES DE PUBLICAR: troque SEU_EMAIL_AQUI pelo seu e-mail (minúsculo), entre as aspas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function email() { return request.auth.token.email.lower(); }
+    function dono() { return logado() && email() == 'SEU_EMAIL_AQUI'; }
+    function membro() {
+      return logado() && exists(/databases/$(database)/documents/membros/$(email()));
+    }
+    function admin() {
+      return dono() || (membro() && get(/databases/$(database)/documents/membros/$(email())).data.admin == true);
+    }
+
+    // Lista de quem pode usar o app: só administradores mudam.
+    match /membros/{id} {
+      allow read: if membro() || dono() || (logado() && id == email());
+      allow write: if admin();
+    }
+
+    // Dados do time: qualquer membro liberado lê e escreve.
+    match /{colecao}/{id} {
+      allow read, write: if membro()
+        && colecao in ['tarefas', 'eventos', 'ausencias', 'alertas', 'apontamentos', 'grupos'];
+    }
+  }
+}
