@@ -119,6 +119,7 @@ dialog::backdrop{background:rgba(10,15,40,.5)}
 .dlg{padding:18px}
 .f{display:grid;gap:4px;margin-bottom:10px;font-size:14px;font-weight:700}
 .f input,.f select{font-size:16px;font-weight:400;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);width:100%}
+.pc-c input{position:absolute;opacity:0}.pc-c .av{outline:3px solid transparent;outline-offset:2px}.pc-c input:checked+.av{outline-color:var(--ink)}.pc-c input:focus-visible+.av{outline-color:var(--cyan)}
 .xh,.xd{display:grid;grid-template-columns:4.2em minmax(0,1fr) minmax(0,1fr);gap:4px 8px;align-items:center}
 .xh{font-size:13px;color:var(--mut);font-weight:700;margin-top:6px}.xd{padding:6px 0;border-top:1px solid var(--line)}
 .xd input[type=time]{font:inherit;font-size:15px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0}
@@ -574,10 +575,10 @@ function pesForm(id){const novo=id==='novo',p=novo?{id:'',n:'',r:'',c:CORES[ALLP
  <label class="f" for="pe-i">Iniciais<input id="pe-i" maxlength="3" value="${esc(p.id)}" ${novo?'':'disabled'} placeholder="Ex.: AF" style="text-transform:uppercase"></label></div>
  <label class="f" for="pe-e">E-mail (é o login no app)<input id="pe-e" type="email" value="${esc(novo?'':emailOf(p.id))}" placeholder="nome@empresa.com.br" autocomplete="off"></label>
  <label class="f" for="pe-t">Celular / WhatsApp<input id="pe-t" type="tel" inputmode="tel" value="${esc(p.tel?telFmt(p.tel):'')}" placeholder="(11) 98765-4321"></label>
- ${LIVE?`<label class="ck" style="display:flex;gap:8px;margin:4px 0 8px"><input type="checkbox" id="pe-a" ${!novo&&Sync.memberOf(p.id)?.admin?'checked':''}> Administrador do app</label>`:''}
- <div class="f"><span>Cor</span><div class="ck">${CORES.map(c=>`<label><input type="radio" name="pe-c" value="${c}" ${c===p.c?'checked':''}><span class="av" style="background:${c};width:24px;height:24px"></span></label>`).join('')}</div></div>
- <label class="ck" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="pe-co" ${p.coord?'checked':''}> Coordenador (recebe o escalonamento do P1 sem ciente em 15 min)</label>
- ${novo?'':`<label class="ck" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="pe-on" ${p.off?'':'checked'}> Ativo na equipe</label>`}
+ ${LIVE?`<label style="display:flex;gap:8px;align-items:center;margin:4px 0 8px"><input type="checkbox" id="pe-a" ${!novo&&Sync.memberOf(p.id)?.admin?'checked':''}> Administrador do app</label>`:''}
+ <div class="f"><span>Cor</span><div class="ck">${CORES.map(c=>`<label class="pc-c"><input type="radio" name="pe-c" value="${c}" ${c===p.c?'checked':''}><span class="av" style="background:${c};width:28px;height:28px"></span></label>`).join('')}</div></div>
+ <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="pe-co" ${p.coord?'checked':''}> Coordenador (recebe o escalonamento do P1 sem ciente em 15 min)</label>
+ ${novo?'':`<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="pe-on" ${p.off?'':'checked'}> Ativo na equipe</label>`}
  <p class="meta">Com o e-mail preenchido, o acesso ao app já fica liberado: a pessoa só precisa entrar em “Criar meu acesso” com esse e-mail e criar a senha dela.</p>
  <div class="ft"><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar</button></div>`;
  if(novo)$('pe-n').oninput=()=>{if(!$('pe-i').dataset.t)$('pe-i').value=$('pe-n').value.trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase()};
