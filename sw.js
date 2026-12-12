@@ -1,5 +1,5 @@
 // A cada versão nova do app, troque o número abaixo: é ele que faz aparecer o aviso "Atualizar agora".
-const CACHE_NAME = 'agenda-ep-v1.22.2';
+const CACHE_NAME = 'agenda-ep-v1.22.3';
 const EXT_OK = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
 const APP_SHELL = ['./', './index.html', './firebase-config.js', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -38,10 +38,11 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, opts));
 });
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || './';
+  const n = event.notification; n.close();
+  const m = { type: 'notif', t: n.title, b: n.body, g: n.tag || '' };
+  const base = new URL((n.data && n.data.url) || './', self.registration.scope).href.split('#')[0];
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-    for (const c of list) if ('focus' in c) return c.focus();
-    return self.clients.openWindow(url);
+    for (const c of list) if ('focus' in c) return c.focus().then((cc) => { (cc || c).postMessage(m); });
+    return self.clients.openWindow(base + '#n=' + encodeURIComponent(JSON.stringify({ t: m.t, b: m.b, g: m.g })));
   }));
 });
