@@ -9,3 +9,6 @@ window.FB_CONFIG = {
   messagingSenderId: "789855903153",
   appId: "1:789855903153:web:cb818b0da07d01f64a7190"
 };
+
+// Chave pública Web Push (Cloud Messaging)
+window.FB_VAPID = "BENGlcMq75nQYK6ZiNDg-sDGYZB4_EHC5AoOejNNPJRkeHTm5HUeD4x_tpq11hx-hwVEimMSmi8jSoMY-SAnMcE";
