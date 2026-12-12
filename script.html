@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agenda EP · script de notificações</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1437;color:#e8ecff;margin:0;padding:16px;max-width:900px;margin:auto}h1{font-size:20px}h2{font-size:17px;margin-top:28px}
+textarea{width:100%;box-sizing:border-box;height:220px;font:12px monospace;background:#fff;color:#111;border-radius:8px;padding:8px}
+button{font-size:17px;padding:12px 18px;border-radius:10px;border:0;background:#1e88e5;color:#fff;margin:8px 0;width:100%}.ok{background:#2e7d32}p{line-height:1.45}</style></head><body>
+<h1>🔔 Script de notificações</h1><p>Toque em <b>Copiar</b>, vá ao Apps Script e cole no arquivo indicado.</p>
+<h2>1) Código → cole em <b>Código.gs</b></h2><button data-c="gs">📋 Copiar código</button><textarea id="gs" readonly>/**
+ * Agenda EP – notificações no celular
+ * Roda na conta Google do administrador (Google Apps Script), sem servidor e sem custo.
+ *  - resumoDoDia: dias úteis às 7h, pendências de cada pessoa + agenda do time para o coordenador
+ *  - lembretes: a cada 5 min, aviso ~15 min antes de cada reunião e alerta P1 novo
+ * Primeiro uso: selecione &quot;instalar&quot; no menu de funções e clique em Executar (autorize quando pedir).
+ */
+const PROJ = &#x27;agenda-engenharia-85b15&#x27;;
+const APP_URL = &#x27;https://wagneralvesjdi.github.io/agenda-ep/&#x27;;
+const TZ = &#x27;America/Sao_Paulo&#x27;;
+const AVISO_MIN = 15;            // minutos antes da reunião
+const HORA_RESUMO = 7;           // hora do resumo diário
+const DEF_TEAM = { MS: &#x27;Marcio Santos&#x27;, VS: &#x27;Vilmaik Souza&#x27;, FR: &#x27;Fabiano Rominho&#x27;, WS: &#x27;Wellington Silva&#x27;, WA: &#x27;Wagner Alves&#x27;, CL: &#x27;Cintia Lima&#x27; };
+const DEF_COORD = &#x27;MS&#x27;;
+
+// ---------- instalação
+function instalar() {
+  ScriptApp.getProjectTriggers().forEach(t =&gt; ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger(&#x27;resumoDoDia&#x27;).timeBased().atHour(HORA_RESUMO).nearMinute(0).everyDays(1).inTimezone(TZ).create();
+  ScriptApp.newTrigger(&#x27;lembretes&#x27;).timeBased().everyMinutes(5).create();
+  const p = PropertiesService.getScriptProperties();
+  p.setProperty(&#x27;lastP1&#x27;, String(Date.now()));
+  const g = fsList(&#x27;grupos&#x27;), n = g.filter(x =&gt; x.tok).length;
+  console.log(&#x27;Instalado. Celulares com notificação ativada: &#x27; + n);
+}
+
+function testeEnvio() {
+  const g = fsList(&#x27;grupos&#x27;), toks = g.filter(x =&gt; x.tok);
+  if (!toks.length) { console.log(&#x27;Nenhum celular ativou as notificações ainda (botão “Ativar notificações” no app).&#x27;); return; }
+  const eq = equipe(g);
+  toks.forEach(t =&gt; enviar([t], &#x27;🔔 Teste da Agenda EP&#x27;, &#x27;Se você está vendo isto, as notificações funcionam neste celular (&#x27; + (eq.nomes[t.pessoa] || t.pessoa) + &#x27;).&#x27;, &#x27;teste&#x27;));
+  console.log(&#x27;Teste enviado para &#x27; + toks.length + &#x27; celular(es).&#x27;);
+}
+
+// ---------- 7h: pendências do dia
+function resumoDoDia() {
+  const hoje = hojeStr(), dw = Number(Utilities.formatDate(new Date(), TZ, &#x27;u&#x27;));
+  limparEnviados(hoje);
+  if (dw &gt; 5) return; // sábado e domingo
+  const g = fsList(&#x27;grupos&#x27;), eq = equipe(g), toks = tokens(g);
+  const tarefas = fsList(&#x27;tarefas&#x27;).filter(t =&gt; !t.sug &amp;&amp; t.st !== &#x27;ok&#x27;);
+  const evs = fsQuery(&#x27;eventos&#x27;, &#x27;d&#x27;, hoje);
+  const aus = fsList(&#x27;ausencias&#x27;);
+  const fora = p =&gt; aus.find(a =&gt; a.p === p &amp;&amp; hoje &gt;= a.from &amp;&amp; hoje &lt;= a.to);
+  const linhas = {};
+  Object.keys(eq.nomes).forEach(p =&gt; {
+    const ab = fora(p);
+    const venc = tarefas.filter(t =&gt; t.p === p &amp;&amp; t.due &amp;&amp; t.due &lt; hoje);
+    const vhoje = tarefas.filter(t =&gt; t.p === p &amp;&amp; t.due === hoje);
+    const ev = evs.filter(e =&gt; (e.who || []).indexOf(p) &gt;= 0).sort((a, b) =&gt; a.s - b.s);
+    linhas[p] = ab ? (ab.t || &#x27;Ausente&#x27;) : [ev.length ? ev.length + &#x27; comp.&#x27; : &#x27;&#x27;, vhoje.length ? vhoje.length + (vhoje.length &gt; 1 ? &#x27; vencem hoje&#x27; : &#x27; vence hoje&#x27;) : &#x27;&#x27;, venc.length ? venc.length + &#x27; vencida&#x27; + (venc.length &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;) : &#x27;&#x27;].filter(Boolean).join(&#x27; · &#x27;) || &#x27;livre&#x27;;
+    if (ab || !toks[p]) return;
+    const b = [];
+    if (venc.length) b.push(&#x27;🔴 Vencida&#x27; + (venc.length &gt; 1 ? &#x27;s&#x27; : &#x27;&#x27;) + &#x27;: &#x27; + venc.slice(0, 3).map(t =&gt; t.t).join(&#x27;; &#x27;) + (venc.length &gt; 3 ? &#x27; (+&#x27; + (venc.length - 3) + &#x27;)&#x27; : &#x27;&#x27;));
+    if (vhoje.length) b.push(&#x27;🟠 Vence hoje: &#x27; + vhoje.slice(0, 3).map(t =&gt; t.t).join(&#x27;; &#x27;));
+    if (ev.length) b.push(&#x27;📅 &#x27; + ev.slice(0, 4).map(e =&gt; hm(e.s) + &#x27; &#x27; + e.t).join(&#x27; · &#x27;) + (ev.length &gt; 4 ? &#x27; (+&#x27; + (ev.length - 4) + &#x27;)&#x27; : &#x27;&#x27;));
+    if (!b.length) return; // sem pendências: não incomoda
+    enviar(toks[p], &#x27;Bom dia, &#x27; + primeiro(eq.nomes[p]) + &#x27; · seu dia&#x27;, b.join(&#x27;\n&#x27;), &#x27;dia-&#x27; + hoje);
+  });
+  if (eq.coord &amp;&amp; toks[eq.coord]) {
+    const body = Object.keys(eq.nomes).map(p =&gt; primeiro(eq.nomes[p]) + &#x27;: &#x27; + linhas[p]).join(&#x27;\n&#x27;);
+    enviar(toks[eq.coord], &#x27;Agenda do time · &#x27; + Utilities.formatDate(new Date(), TZ, &#x27;dd/MM&#x27;), body, &#x27;time-&#x27; + hoje);
+  }
+}
+
+// ---------- a cada 5 min: reuniões em ~15 min e P1 novo
+function lembretes() {
+  const agora = new Date(), h = Number(Utilities.formatDate(agora, TZ, &#x27;H&#x27;));
+  if (h &lt; 6 || h &gt; 21) return;
+  const hoje = hojeStr(), now = h * 60 + Number(Utilities.formatDate(agora, TZ, &#x27;m&#x27;));
+  const props = PropertiesService.getScriptProperties();
+  const evs = fsQuery(&#x27;eventos&#x27;, &#x27;d&#x27;, hoje).filter(e =&gt; e.s - now &gt; 0 &amp;&amp; e.s - now &lt;= AVISO_MIN + 1 &amp;&amp; !props.getProperty(&#x27;ev:&#x27; + e.id));
+  let g = null;
+  if (evs.length) {
+    g = fsList(&#x27;grupos&#x27;); const eq = equipe(g), toks = tokens(g);
+    evs.forEach(e =&gt; {
+      props.setProperty(&#x27;ev:&#x27; + e.id, hoje);
+      const quem = (e.who || []).map(p =&gt; primeiro(eq.nomes[p] || p));
+      (e.who || []).forEach(p =&gt; {
+        if (!toks[p]) return;
+        const outros = quem.filter(n =&gt; n !== primeiro(eq.nomes[p] || p));
+        enviar(toks[p], &#x27;Em &#x27; + (e.s - now) + &#x27; min: &#x27; + e.t, hm(e.s) + &#x27;–&#x27; + hm(e.e) + (outros.length ? &#x27; · com &#x27; + outros.join(&#x27;, &#x27;) : &#x27;&#x27;), &#x27;ev-&#x27; + e.id);
+      });
+    });
+  }
+  // P1 acionado desde a última verificação: avisa todo o time
+  const last = Number(props.getProperty(&#x27;lastP1&#x27;) || Date.now());
+  const novos = fsQuery(&#x27;alertas&#x27;, &#x27;d&#x27;, hoje).filter(a =&gt; !a.kind &amp;&amp; !a.fim &amp;&amp; Number(a.ts || 0) &gt; last);
+  if (novos.length) {
+    g = g || fsList(&#x27;grupos&#x27;); const eq = equipe(g), toks = tokens(g);
+    const tarefas = fsList(&#x27;tarefas&#x27;);
+    novos.forEach(a =&gt; {
+      const t = tarefas.find(x =&gt; x.id === a.tid) || { t: &#x27;Alerta P1&#x27;, p: &#x27;&#x27; };
+      Object.keys(toks).forEach(p =&gt; { if (p !== a.by) enviar(toks[p], &#x27;🚨 P1: &#x27; + t.t, (a.why || &#x27;&#x27;) + &#x27; · responsável &#x27; + primeiro(eq.nomes[t.p] || t.p) + &#x27; · acionado por &#x27; + primeiro(eq.nomes[a.by] || a.by) + &#x27;. Dê “Ciente” no app.&#x27;, &#x27;p1-&#x27; + a.id); });
+    });
+    props.setProperty(&#x27;lastP1&#x27;, String(Math.max.apply(null, novos.map(a =&gt; Number(a.ts || 0)))));
+  }
+}
+
+// ---------- apoio
+function equipe(g) {
+  const t = g.filter(x =&gt; x.pes), nomes = {}; let coord = null;
+  if (t.length) t.forEach(p =&gt; { const id = p.id.slice(4); if (!p.off) { nomes[id] = p.n; if (p.coord) coord = id; } });
+  else Object.keys(DEF_TEAM).forEach(k =&gt; nomes[k] = DEF_TEAM[k]);
+  if (!coord &amp;&amp; nomes[DEF_COORD]) coord = DEF_COORD;
+  return { nomes: nomes, coord: coord };
+}
+function tokens(g) { const m = {}; g.filter(x =&gt; x.tok &amp;&amp; x.pessoa &amp;&amp; x.t).forEach(x =&gt; (m[x.pessoa] = m[x.pessoa] || []).push(x)); return m; }
+function primeiro(n) { return String(n || &#x27;&#x27;).split(&#x27; &#x27;)[0]; }
+function hm(m) { return (&#x27;0&#x27; + Math.floor(m / 60)).slice(-2) + &#x27;:&#x27; + (&#x27;0&#x27; + (m % 60)).slice(-2); }
+function hojeStr() { return Utilities.formatDate(new Date(), TZ, &#x27;yyyy-MM-dd&#x27;); }
+function limparEnviados(hoje) { const p = PropertiesService.getScriptProperties(), all = p.getProperties(); Object.keys(all).forEach(k =&gt; { if (k.indexOf(&#x27;ev:&#x27;) === 0 &amp;&amp; all[k] !== hoje) p.deleteProperty(k); }); }
+
+function hdr() { return { Authorization: &#x27;Bearer &#x27; + ScriptApp.getOAuthToken(), &#x27;x-goog-user-project&#x27;: PROJ }; }
+const FS = &#x27;https://firestore.googleapis.com/v1/projects/&#x27; + PROJ + &#x27;/databases/(default)/documents&#x27;;
+function fsList(col) {
+  const out = []; let page = &#x27;&#x27;;
+  do {
+    const r = UrlFetchApp.fetch(FS + &#x27;/&#x27; + col + &#x27;?pageSize=300&#x27; + (page ? &#x27;&amp;pageToken=&#x27; + page : &#x27;&#x27;), { headers: hdr(), muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error(&#x27;Leitura de &#x27; + col + &#x27; falhou: &#x27; + r.getContentText());
+    const j = JSON.parse(r.getContentText());
+    (j.documents || []).forEach(d =&gt; out.push(doc(d)));
+    page = j.nextPageToken || &#x27;&#x27;;
+  } while (page);
+  return out;
+}
+function fsQuery(col, field, value) {
+  const r = UrlFetchApp.fetch(FS + &#x27;:runQuery&#x27;, { method: &#x27;post&#x27;, contentType: &#x27;application/json&#x27;, headers: hdr(), muteHttpExceptions: true,
+    payload: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: &#x27;EQUAL&#x27;, value: { stringValue: value } } } } }) });
+  if (r.getResponseCode() !== 200) throw new Error(&#x27;Consulta de &#x27; + col + &#x27; falhou: &#x27; + r.getContentText());
+  return JSON.parse(r.getContentText()).filter(x =&gt; x.document).map(x =&gt; doc(x.document));
+}
+function fsDel(col, id) { UrlFetchApp.fetch(FS + &#x27;/&#x27; + col + &#x27;/&#x27; + id, { method: &#x27;delete&#x27;, headers: hdr(), muteHttpExceptions: true }); }
+function doc(d) { const o = val({ mapValue: { fields: d.fields || {} } }); o.id = d.name.split(&#x27;/&#x27;).pop(); return o; }
+function val(v) {
+  if (&#x27;stringValue&#x27; in v) return v.stringValue; if (&#x27;integerValue&#x27; in v) return Number(v.integerValue); if (&#x27;doubleValue&#x27; in v) return v.doubleValue;
+  if (&#x27;booleanValue&#x27; in v) return v.booleanValue; if (&#x27;nullValue&#x27; in v) return null; if (&#x27;timestampValue&#x27; in v) return v.timestampValue;
+  if (&#x27;arrayValue&#x27; in v) return (v.arrayValue.values || []).map(val);
+  if (&#x27;mapValue&#x27; in v) { const o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(k =&gt; o[k] = val(f[k])); return o; }
+  return null;
+}
+function enviar(toks, title, body, tag) {
+  (toks || []).forEach(tk =&gt; {
+    const r = UrlFetchApp.fetch(&#x27;https://fcm.googleapis.com/v1/projects/&#x27; + PROJ + &#x27;/messages:send&#x27;, { method: &#x27;post&#x27;, contentType: &#x27;application/json&#x27;, headers: hdr(), muteHttpExceptions: true,
+      payload: JSON.stringify({ message: { token: tk.t, data: { title: title, body: body, tag: tag || &#x27;&#x27;, url: APP_URL },
+        webpush: { headers: { Urgency: &#x27;high&#x27;, TTL: &#x27;3600&#x27; }, fcm_options: { link: APP_URL } } } }) });
+    const c = r.getResponseCode(), txt = r.getContentText();
+    if (c === 404 || /UNREGISTERED|registration-token-not-registered/.test(txt)) fsDel(&#x27;grupos&#x27;, tk.id); // celular desativado: limpa
+    else if (c !== 200) console.log(&#x27;Falha ao enviar (&#x27; + c + &#x27;): &#x27; + txt);
+  });
+}
+</textarea>
+<h2>2) Manifesto → cole em <b>appsscript.json</b></h2><button data-c="mf">📋 Copiar manifesto</button><textarea id="mf" readonly>{
+  &quot;timeZone&quot;: &quot;America/Sao_Paulo&quot;,
+  &quot;exceptionLogging&quot;: &quot;STACKDRIVER&quot;,
+  &quot;runtimeVersion&quot;: &quot;V8&quot;,
+  &quot;oauthScopes&quot;: [
+    &quot;https://www.googleapis.com/auth/script.external_request&quot;,
+    &quot;https://www.googleapis.com/auth/script.scriptapp&quot;,
+    &quot;https://www.googleapis.com/auth/datastore&quot;,
+    &quot;https://www.googleapis.com/auth/firebase.messaging&quot;,
+    &quot;https://www.googleapis.com/auth/cloud-platform&quot;
+  ]
+}
+</textarea>
+<script>document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const t=document.getElementById(b.dataset.c);let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();ok=document.execCommand('copy')}const o=b.textContent;b.textContent=ok?'✅ Copiado! Agora cole no Apps Script':'Segure no texto abaixo → Selecionar tudo → Copiar';b.classList.toggle('ok',ok);setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},4000)})</script></body></html>
