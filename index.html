@@ -158,6 +158,28 @@ select.b{min-height:40px}
  .gl{width:150px}
  .bar h1{font-size:18px}
 }
+
+:root{--c-proj:light-dark(#257de0,#338ced);--c-adm:light-dark(#f47230,#e76624);--c-cli:light-dark(#00b894,#00a888);--c-reu:light-dark(#f2a600,#d28e05);--c-tre:light-dark(#ee7fac,#e24d8b);--c-mel:light-dark(#008a17,#0aac23);--c-8d:light-dark(#6a4ce2,#9887ef);--c-fab:light-dark(#ec4647,#eb6263);--s-ok:#0aac23;--s-prazo:light-dark(#257de0,#338ced);--s-late:#dc3c3d;--grid:light-dark(#e6eaf3,#223070)}
+.vzhat{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.42) 0 2px,transparent 2px 6px)}
+.vzb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin:7px 0;font-size:14px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:2px 0;border-radius:6px}
+button.vzb{cursor:pointer}button.vzb:hover .vzn{text-decoration:underline}
+.vzb .vzn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vzb .vzr{display:flex;gap:2px;height:20px;transform-origin:left;animation:gx .7s cubic-bezier(.2,.7,.2,1) both}
+.vzb .vzr i{display:block;height:100%;min-width:3px;transition:filter .15s,opacity .15s}.vzb .vzr i:last-child{border-radius:0 4px 4px 0}
+.vzh:hover .vzr i,.vzh:hover .vzl i{opacity:.55}.vzh .vzr i:hover,.vzh .vzl i:hover,.vzh .vzl:hover i{opacity:1;filter:brightness(1.08)}
+.vzc{position:relative;height:190px;margin:8px 0 4px 2.6em;border-bottom:1px solid var(--soft)}
+.vzc .vzg{position:absolute;left:0;right:0;border-top:1px dashed var(--grid);font-size:11px;color:var(--mut)}.vzc .vzg span{position:absolute;right:100%;margin-right:6px;transform:translateY(-50%)}
+.vzc .vzs{position:absolute;inset:0;display:flex;align-items:flex-end;gap:6px}
+.vzl{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;position:relative;cursor:default}
+.vzl .vzt{display:flex;flex-direction:column-reverse;gap:2px;transform-origin:bottom;animation:gy .7s cubic-bezier(.2,.7,.2,1) both;max-width:46px;width:100%;margin:0 auto}
+.vzl .vzt i{display:block;width:100%}.vzl .vzt i:last-child{border-radius:4px 4px 0 0}
+.vzl .vzv{font-size:11px;color:var(--ink);text-align:center;font-weight:700;margin-bottom:2px}
+.vzx{display:flex;gap:6px;margin-left:2.6em;font-size:11px;color:var(--mut)}.vzx span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+.vzlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink);margin:4px 0 8px}.vzlg span{display:inline-flex;align-items:center;gap:6px}.vzlg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+#vtip{position:fixed;z-index:1000;pointer-events:none;background:light-dark(#1b2233,#f4f6fb);color:light-dark(#fff,#1b2233);font-size:13px;line-height:1.35;padding:8px 10px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:240px;white-space:pre-line;opacity:0;transition:opacity .12s}
+#vtip.on{opacity:1}#vtip b{display:block;margin-bottom:2px}
+@keyframes gx{from{transform:scaleX(0)}}@keyframes gy{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.vzb .vzr,.vzl .vzt{animation:none}}
 </style>
 </head>
 <body>
@@ -233,7 +255,8 @@ if(LIVE)TODAY=S(new Date());
 const YR=()=>TODAY.slice(0,4);
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-const TIPOS=[['fab','Atendimento de fábrica','Fábrica','#D02626'],['8d','Resposta 8D','8D','#1A2B7C'],['proj','Projeto','Projeto','#0B7FC1'],['mel','Melhoria contínua','Melhoria','#2E9E4F'],['cli','Cliente e auditoria','Cliente','#00ADEF'],['reu','Reunião','Reunião','#E39B17'],['tre','Treinamento','Trein.','#6B6B6B'],['adm','Administrativo','Adm.','#BFC8E0']];
+const TIPOS=[['fab','Atendimento de fábrica','Fábrica','#ec4647'],['8d','Resposta 8D','8D','#6a4ce2'],['proj','Projeto','Projeto','#257de0'],['mel','Melhoria contínua','Melhoria','#008a17'],['cli','Cliente e auditoria','Cliente','#00b894'],['reu','Reunião','Reunião','#f2a600'],['tre','Treinamento','Trein.','#ee7fac'],['adm','Administrativo','Adm.','#f47230']];
+const SLOT=['proj','adm','cli','reu','tre','mel','8d','fab'];const TC=k=>`var(--c-${k})`;const TINK=k=>['adm','cli','reu','tre'].includes(k)?'#1b2233':'#fff';
 const tp=k=>TIPOS.find(x=>x[0]===k)||TIPOS[7];
 const GRP0=[{id:'g1',n:'Todo o time',m:PEOPLE.map(p=>p.id)},{id:'g2',n:'Especialistas',m:['FR','WS','WA']},{id:'g3',n:'Coordenação, análise e estágio',m:['MS','VS','CL']}];
 function seed(){
@@ -302,8 +325,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.23',APP_DATE='11/12/2026';
-const CHANGES=[['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.24',APP_DATE='11/12/2026';
+const CHANGES=[['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -720,7 +743,7 @@ function vRel(){
  const r=st.rep,sc=repScope(),S=stats(sc.ids),T=S.tot,late=repTasks(sc.ids).filter(t=>cls(t)==='late').sort((a,b)=>a.due.localeCompare(b.due));
  const mx=Math.max(1,...S.rows.map(x=>x.total));
  const list=r.mode==='pessoa'?repTasks(sc.ids).sort((a,b)=>({late:0,prazo:1,ok:2}[cls(a)]-{late:0,prazo:1,ok:2}[cls(b)])||(a.due||'9').localeCompare(b.due||'9')):[];
- const SL={ok:['Concluída','var(--green)'],prazo:['No prazo','var(--blue)'],late:['Atrasada','var(--red)']};
+ const SL={ok:['Concluída','var(--green)'],prazo:['No prazo','var(--blue)'],late:['Atrasada','var(--red)']};const AC=acoesCharts(sc,S);
  if(st.rep.kind==='horas')return relHead()+vHoras();
  return `${relHead()}
  <p class="demo">${esc(sc.name)} · ${esc(sc.sub)} · ${esc(perLabel())} · ações contadas pelo prazo · situação em ${br(TODAY)}/${YR()}</p>
@@ -732,8 +755,7 @@ function vRel(){
  </div>
  <div class="cols">
  <section class="panel"><h2>${r.mode==='pessoa'?'Situação das ações':'Por colaborador'}</h2>
-  <div class="meta" style="margin-bottom:6px"><span class="chip" style="background:var(--green);color:#fff">Concluídas</span><span class="chip" style="background:var(--blue);color:#fff">No prazo</span><span class="chip c1">Atrasadas</span></div>
-  ${S.rows.map(x=>`<div class="row" style="grid-template-columns:8.5em minmax(0,1fr) 2.4em"><span>${esc(pp(x.p).n.split(' ')[0])}</span><span class="trk" style="height:22px;background:transparent"><span style="display:flex;width:${x.total/mx*100}%;height:100%;border-radius:4px;overflow:hidden">${[['ok','var(--green)'],['prazo','var(--blue)'],['late','var(--red)']].map(([k,c])=>x[k]?`<i style="width:${x[k]/x.total*100}%;background:${c}"></i>`:'').join('')}</span></span><b class="num">${x.total}</b></div>`).join('')}
+  ${AC.bars}
   <div class="scroll" style="margin-top:10px"><table class="rt"><thead><tr><th>Colaborador</th><th>Ações</th><th>Concl.</th><th>No prazo</th><th>Atras.</th><th>% concl.</th></tr></thead><tbody>
   ${S.rows.map(x=>`<tr><td>${esc(pp(x.p).n.replace(/ (\w)\w*$/,' $1.'))}</td><td>${x.total}</td><td>${x.ok}</td><td>${x.prazo}</td><td style="${x.late?'color:var(--red);font-weight:700':''}">${x.late}</td><td>${pc(x.ok,x.total)}%</td></tr>`).join('')}
   ${S.rows.length>1?`<tr class="tt"><td>Total</td><td>${T.total}</td><td>${T.ok}</td><td>${T.prazo}</td><td>${T.late}</td><td>${pc(T.ok,T.total)}%</td></tr>`:''}</tbody></table></div>
@@ -742,7 +764,7 @@ function vRel(){
  <section class="panel"><h2>${r.mode==='pessoa'?'Ações':'Ações atrasadas'}</h2>
   ${r.mode==='pessoa'?(list.length?`<ul class="dl">${list.map(t=>{const c=cls(t);return `<li><span>${chip(t.pr)}${esc(t.t)}<br><span class="meta">prazo ${br(t.due)}${t.done?` · concluída ${br(t.done)}`:''}</span></span><b class="num" style="color:${SL[c][1]}">${SL[c][0]}</b></li>`}).join('')}</ul>`:'<p class="empty">Nenhuma ação no período.</p>')
   :(late.length?`<ul class="dl">${late.map(t=>`<li><span>${chip(t.pr)}${esc(t.t)}<br><span class="meta">${esc(pp(t.p).n)} · prazo ${br(t.due)}</span></span><b class="num" style="color:var(--red)">${diff(t.due,TODAY)} dias</b></li>`).join('')}</ul>`:'<p class="empty">Nenhuma ação atrasada. Bom trabalho.</p>')}
- </section></div>`;
+ </section></div>${AC.trend}`;
 }
 function repText(){const sc=repScope(),S=stats(sc.ids),T=S.tot;
  return [`Relatório de ações – ${sc.name}`,`${perLabel()} · situação em ${br(TODAY)}/${YR()}`,``,`Ações: ${T.total}`,`Concluídas: ${T.ok} (${pc(T.ok,T.total)}%)`,`Pendentes no prazo: ${T.prazo}`,`Atrasadas: ${T.late}`,
@@ -835,8 +857,46 @@ function newGroup(){const f=$('frm');
  $('dlg').showModal()}
 
 // ---------- Horas
+
+// ---------- Gráficos interativos
+const tipA=s=>esc(s).replace(/"/g,'&quot;');
+const nf=v=>String(Math.round(v*10)/10).replace('.',',');
+function sbar(name,total,segs,mx,attrs,sum){/* segs: [{v,c,tip,hatch,ty}] */
+ const w=mx?total/mx*100:0;
+ return `<${attrs?'button':'div'} class="vzb" ${attrs||''}><span class="vzn">${esc(name)}</span><span style="display:block"><span class="vzr" style="width:${Math.max(w,total?2:0)}%">${segs.filter(x=>x.v>0).map(x=>`<i ${x.ty?`data-ty="${x.ty}"`:''} class="${x.hatch?'vzhat':''}" style="flex:${x.v};background-color:${x.c}" data-tip="${tipA(x.tip)}"></i>`).join('')}</span></span><b class="num">${sum??total}</b></${attrs?'button':'div'}>`}
+function vcols(cols,keys,fmt){/* cols:[{l,tip,vals:{k:v},tot}] keys:[[k,c,label,hatch]] */
+ const mx=Math.max(1,...cols.map(c=>c.tot)),nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(mx)));const m=[1,1.5,2,2.5,3,4,5,6,8,10].find(m=>m*p>=mx);return m*p})();
+ return `<div class="vzh"><div class="vzc">${[1,.75,.5,.25].map(f=>`<div class="vzg" style="bottom:${f*100}%"><span>${fmt(nice*f)}</span></div>`).join('')}
+ <div class="vzs">${cols.map(c=>`<div class="vzl" data-tip="${tipA(c.tip)}">${c.tot?`<span class="vzv">${fmt(c.tot)}</span>`:''}<span class="vzt" style="height:${c.tot/nice*100}%">${keys.filter(([k])=>c.vals[k]>0).map(([k,col,,h])=>`<i class="${h?'vzhat':''}" style="flex:${c.vals[k]};background-color:${col}"></i>`).join('')}</span></div>`).join('')}</div></div>
+ <div class="vzx">${cols.map(c=>`<span>${esc(c.l)}</span>`).join('')}</div></div>`}
+const legend=items=>`<div class="vzlg" aria-hidden="true">${items.map(([c,l,h])=>`<span><i class="${h?'vzhat':''}" style="background-color:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
+const MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function monthsBack(n){const end=(perRange()||[0,TODAY])[1];const e=end>TODAY&&st.rep.per!=='custom'?TODAY:end;let y=+e.slice(0,4),m=+e.slice(5,7);const out=[];for(let i=0;i<n;i++){out.unshift([y,m]);m--;if(m<1){m=12;y--}}return out.map(([y,m])=>({k:`${y}-${String(m).padStart(2,'0')}`,l:`${MES3[m-1]}/${String(y).slice(2)}`}))}
+const wkStart=d=>add(d,-((P(d).getDay()+6)%7));
+(()=>{let tip=null,tmr=0;const T=()=>tip||(tip=Object.assign(document.createElement('div'),{id:'vtip',role:'tooltip'}),document.body.appendChild(tip),tip);
+ const pos=e=>{const t=T(),r=t.getBoundingClientRect();let x=e.clientX+14,y=e.clientY-r.height-12;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(x<8)x=8;if(y<8)y=e.clientY+18;t.style.left=x+'px';t.style.top=y+'px'};
+ const show=(el,e)=>{const t=T(),[h,...rest]=el.dataset.tip.split('\n');t.innerHTML=`<b>${esc(h)}</b>${rest.map(esc).join('\n')}`;t.classList.add('on');pos(e)};
+ document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el)return;show(el,e);clearTimeout(tmr);if(e.pointerType==='touch')tmr=setTimeout(()=>T().classList.remove('on'),2600)});
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&tip&&tip.classList.contains('on'))pos(e)});
+ document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))T().classList.remove('on')});
+ addEventListener('scroll',()=>tip&&tip.classList.remove('on'),{passive:true})})();
+function acoesCharts(sc,S){const SC=[['ok','var(--s-ok)','Concluídas'],['prazo','var(--s-prazo)','No prazo'],['late','var(--s-late)','Atrasadas',1]];
+ const mx=Math.max(1,...S.rows.map(x=>x.total)),grp=st.rep.mode!=='pessoa';
+ const bars=S.rows.map(x=>sbar(pp(x.p).n.replace(/ (\w)\w*$/,' $1.'),x.total,SC.map(([k,c,l,h])=>({v:x[k],c,hatch:h,tip:`${pp(x.p).n}\n${l}: ${x[k]} de ${x.total} (${pc(x[k],x.total)}%)`})),mx,grp?`data-drill="${x.p}" title="Ver ${tipA(pp(x.p).n)}"`:'')).join('');
+ const ms=monthsBack(6),ts=st.tasks.filter(t=>sc.ids.includes(t.p)&&t.due);
+ const cols=ms.map(m=>{const l=ts.filter(t=>t.due.slice(0,7)===m.k),v={ok:0,prazo:0,late:0};l.forEach(t=>v[cls(t)]++);return{l:m.l,tot:l.length,vals:v,tip:`${m.l} · ${l.length} ações com prazo no mês\nConcluídas: ${v.ok}\nNo prazo: ${v.prazo}\nAtrasadas: ${v.late}`}});
+ return{bars:`${legend(SC.map(([,c,l,h])=>[c,l,h]))}<div class="vzh">${bars}</div>${grp&&S.rows.length>1?'<p class="meta">Toque no nome para ver as ações da pessoa.</p>':''}`,
+  trend:`<section class="panel"><h2>Evolução mensal</h2><p class="meta" style="margin-top:-6px">Ações por mês de prazo · ${esc(sc.name)}</p>${legend(SC.map(([,c,l,h])=>[c,l,h]))}${vcols(cols,SC,v=>String(Math.round(v)))}</section>`}}
+function horasCharts(S){const sel=S.sel,ks=SLOT.filter(k=>S.by.some(b=>b.k===k)&&(!sel||k===sel));
+ const mx=Math.max(1,...S.mat.map(m=>sel?m.t[sel]||0:m.tot));
+ const per=S.mat.length>1?`<h3>Horas por colaborador${sel?` · ${esc(tp(sel)[1])}`:''}</h3>${legend(ks.map(k=>[TC(k),tp(k)[1]]))}<div class="vzh">${S.mat.map(m=>{const tot=sel?m.t[sel]||0:m.tot;return sbar(pp(m.p).n.replace(/ (\w)\w*$/,' $1.'),tot,ks.map(k=>({v:m.t[k],c:TC(k),ty:k,tip:`${pp(m.p).n}\n${tp(k)[1]}: ${fH(m.t[k]||0)} (${pc(m.t[k]||0,m.tot)}% das horas dela)`})),mx,'',nf(tot))}).join('')}</div><p class="meta">Toque numa cor para filtrar pelo tipo de atividade.</p>`:'';
+ const end=(perRange()||[0,TODAY])[1],e0=wkStart(end>TODAY&&st.rep.per!=='custom'?TODAY:end),wks=[...Array(8)].map((_,i)=>add(e0,-7*(7-i)));
+ const all=hEntries(S.sc.ids,true).filter(x=>!sel||x.tipo===sel);
+ const cols=wks.map(w=>{const l=all.filter(x=>x.d>=w&&x.d<=add(w,6)),v={};ks.forEach(k=>v[k]=sumH(l.filter(x=>x.tipo===k)));const tot=sumH(l);
+  return{l:br(w),tot,vals:v,tip:`Semana de ${br(w)} a ${br(add(w,4))}\nTotal: ${fH(tot)}${ks.filter(k=>v[k]).map(k=>`\n${tp(k)[1]}: ${fH(v[k])}`).join('')}`}});
+ return{per,trend:`<section class="panel"><h2>Evolução semanal${sel?` · ${esc(tp(sel)[1])}`:''}</h2><p class="meta" style="margin-top:-6px">Horas por semana · últimas 8 semanas · ${esc(S.sc.name)}</p>${ks.length>1?legend(ks.map(k=>[TC(k),tp(k)[1]])):''}${vcols(cols,ks.map(k=>[k,TC(k)]),v=>nf(v))}</section>`}}
 const fH=h=>`${(Math.round(h*10)/10).toFixed(1).replace('.',',')} h`;
-function hEntries(ids){const r=perRange();const inR=d=>!r||(d>=r[0]&&d<=r[1]);
+function hEntries(ids,all){const r=all?null:perRange();const inR=d=>!r||(d>=r[0]&&d<=r[1]);
  const L=st.logs.filter(l=>ids.includes(l.p)&&inR(l.d));
  const E=st.ev.flatMap(e=>(e.d<TODAY||(e.d===TODAY&&e.e<=st.now))&&inR(e.d)?e.who.filter(p=>ids.includes(p)).map(p=>({p,d:e.d,h:(e.e-e.s)/60,tipo:e.tipo||'reu',tid:null,eid:e.id,desc:e.t})):[]);
  return[...L,...E]}
@@ -848,7 +908,7 @@ function hStats(){const sc=repScope(),H=hEntries(sc.ids),tot=sumH(H);
  const acts=Object.values(g).sort((a,b)=>b.h-a.h);
  const mat=sc.ids.map(p=>({p,t:Object.fromEntries(by.map(b=>[b.k,sumH(H.filter(x=>x.p===p&&x.tipo===b.k))])),tot:sumH(H.filter(x=>x.p===p))}));
  return{sc,H,tot,by,sel,acts,mat,days:new Set(H.map(x=>x.d)).size}}
-function vHoras(){const S=hStats(),{tot,by,sel,acts,mat}=S;const hk=k=>by.find(b=>b.k===k)?.h||0;const mx=Math.max(1,...by.map(b=>b.h));
+function vHoras(){const S=hStats(),{tot,by,sel,acts,mat}=S;const HC=horasCharts(S);const hk=k=>by.find(b=>b.k===k)?.h||0;const mx=Math.max(1,...by.map(b=>b.h));
  const selT=sel&&tp(sel);
  return `<p class="demo">${esc(S.sc.name)} · ${esc(perLabel())} · horas apontadas + compromissos já realizados${sel?` · filtro: <b>${esc(selT[1])}</b> <button class="b sm" data-ty="${sel}">limpar</button>`:''}</p>
  <div class="kpis">
@@ -859,15 +919,16 @@ function vHoras(){const S=hStats(),{tot,by,sel,acts,mat}=S;const hk=k=>by.find(b
  </div>
  <div class="cols">
  <section class="panel"><h2>Horas por tipo de atividade</h2><p class="meta" style="margin-top:-6px">Toque num tipo para ver as ações dele.</p>
-  ${by.length?by.map(b=>`<button class="hrow" data-ty="${b.k}" aria-pressed="${sel===b.k}"><span>${esc(b.l)}</span><span class="trk" style="height:18px"><i style="width:${b.h/mx*100}%;background:${b.c}"></i></span><b class="num">${fH(b.h)}</b><span class="num meta">${pc(b.h,tot)}%</span></button>`).join(''):'<p class="empty">Nenhuma hora no período.</p>'}
-  <h3>Por colaborador${sel?` · ${esc(selT[1])}`:''}</h3>
+  ${by.length?by.map(b=>`<button class="hrow" data-ty="${b.k}" aria-pressed="${sel===b.k}"><span>${esc(b.l)}</span><span class="trk vzh" style="height:18px;background:transparent"><i class="tr1" style="width:${b.h/mx*100}%;background:${TC(b.k)};border-radius:0 4px 4px 0;transform-origin:left;animation:gx .7s cubic-bezier(.2,.7,.2,1) both" data-tip="${tipA(`${b.l}\n${fH(b.h)} · ${pc(b.h,tot)}% do total`)}"></i></span><b class="num">${fH(b.h)}</b><span class="num meta">${pc(b.h,tot)}%</span></button>`).join(''):'<p class="empty">Nenhuma hora no período.</p>'}
+  ${HC.per}
+  <h3>Tabela por colaborador${sel?` · ${esc(selT[1])}`:''}</h3>
   <div class="scroll"><table class="rt"><thead><tr><th>Colaborador</th>${(sel?by.filter(b=>b.k===sel):by).map(b=>`<th title="${esc(b.l)}">${esc(b.s)}</th>`).join('')}<th>Total</th></tr></thead><tbody>
   ${mat.map(m=>`<tr><td>${esc(pp(m.p).n.replace(/ (\w)\w*$/,' $1.'))}</td>${(sel?by.filter(b=>b.k===sel):by).map(b=>`<td>${m.t[b.k]?String(Math.round(m.t[b.k]*10)/10).replace('.',','):'–'}</td>`).join('')}<td><b>${String(Math.round((sel?m.t[sel]||0:m.tot)*10)/10).replace('.',',')}</b></td></tr>`).join('')}
   ${mat.length>1?`<tr class="tt"><td>Total</td>${(sel?by.filter(b=>b.k===sel):by).map(b=>`<td>${String(Math.round(b.h*10)/10).replace('.',',')}</td>`).join('')}<td>${String(Math.round((sel?hk(sel):tot)*10)/10).replace('.',',')}</td></tr>`:''}</tbody></table></div>
  </section>
  <section class="panel"><h2>Horas por ação${sel?` · ${esc(selT[1])}`:''}</h2>
-  ${acts.length?`<ul class="dl">${acts.slice(0,14).map(a=>`<li><span><span class="chip" style="background:${tp(a.tipo)[3]};color:${a.tipo==='adm'||a.tipo==='cli'?'#1b2233':'#fff'}">${esc(tp(a.tipo)[2])}</span>${esc(a.t)}<br><span class="meta">${[...a.ps].map(p=>esc(pp(p).n.split(' ')[0])).join(', ')}${a.tid?'':a.ev?' · compromisso':' · sem ação vinculada'}</span></span><b class="num">${fH(a.h)}</b></li>`).join('')}</ul>${acts.length>14?`<p class="meta">+ ${acts.length-14} itens com ${fH(sumH(acts.slice(14)))}</p>`:''}`:'<p class="empty">Nada apontado.</p>'}
- </section></div>`}
+  ${acts.length?`<ul class="dl">${acts.slice(0,14).map(a=>`<li><span><span class="chip" style="background:${TC(a.tipo)};color:${TINK(a.tipo)}">${esc(tp(a.tipo)[2])}</span>${esc(a.t)}<br><span class="meta">${[...a.ps].map(p=>esc(pp(p).n.split(' ')[0])).join(', ')}${a.tid?'':a.ev?' · compromisso':' · sem ação vinculada'}</span></span><b class="num">${fH(a.h)}</b></li>`).join('')}</ul>${acts.length>14?`<p class="meta">+ ${acts.length-14} itens com ${fH(sumH(acts.slice(14)))}</p>`:''}`:'<p class="empty">Nada apontado.</p>'}
+ </section></div>${HC.trend}`}
 function logForm(tid){if($('dlg').open)$('dlg').close();
  const t=tid&&tk(tid),me=t?t.p:st.me,f=$('frm');const opts=st.tasks.filter(x=>x.p===me&&(x.st!=='ok'||x.id===tid));
  f.innerHTML=`<h2>Apontar horas</h2><p class="meta">${esc(pp(me).n)}</p>
@@ -1055,6 +1116,7 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-rk]')){st.rep.kind=x.dataset.rk;st.rep.tipo=null;save();render()}
  else if(x=g('[data-ty]')){st.rep.tipo=st.rep.tipo===x.dataset.ty?null:x.dataset.ty;if(st.tab!=='relatorio'){st.tab='relatorio';st.rep.kind='horas'}render()}
  else if(x=g('[data-rm]')){st.rep.mode=x.dataset.rm;save();render()}
+ else if(x=g('[data-drill]')){st.rep.mode='pessoa';st.rep.who=x.dataset.drill;save();render();scrollTo(0,0)}
  else if(x=g('[data-pdf]'))exportPdf(x);
  else if(x=g('[data-xlsx]'))exportXlsx(x);
  else if(x=g('[data-copy]')){const t=st.rep.kind==='horas'?hText():repText();navigator.clipboard?.writeText(t).then(()=>toast('Resumo copiado. Cole no WhatsApp ou no e-mail.'),()=>toast('Não foi possível copiar aqui'))||toast('Não foi possível copiar aqui')}
