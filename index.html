@@ -180,6 +180,15 @@ button.vzb{cursor:pointer}button.vzb:hover .vzn{text-decoration:underline}
 #vtip.on{opacity:1}#vtip b{display:block;margin-bottom:2px}
 @keyframes gx{from{transform:scaleX(0)}}@keyframes gy{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){.vzb .vzr,.vzl .vzt{animation:none}}
+
+.ac{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.ac:last-child{border-bottom:0}
+.acb{display:flex;flex-direction:column;gap:6px}
+.pg{height:8px;background:var(--card);border-radius:4px;margin:6px 0 4px;overflow:hidden}.pg i{display:block;height:100%;background:var(--s-ok);border-radius:0 4px 4px 0}
+ul.acl{list-style:none;padding:0;margin:0}
+.ev{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.ec{position:relative;height:84px;margin:8px 0 2px}.ec svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ec .dt{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--s-prazo);border:2px solid var(--bg);transform:translate(-50%,-50%);cursor:default}
+.ecx{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -299,6 +308,12 @@ function seed(){
   {...T('t19','Layout da bancada de retrabalho','VS',3,'ok','2026-12-02','2026-12-09',0,'Layout'),done:'2026-12-08'},
   {...T('t20','Instrução de trabalho da prensa 400 t','WS',2,'ok','2026-11-23','2026-12-07',0,'Stellantis'),done:'2026-12-07'},
  ];
+ const V=(id,arr)=>{const t=tasks.find(x=>x.id===id);if(!t)return;t.evo=arr.map(([d,pct,h,c,imp],i)=>({id:id+'v'+i,d,m:600,pct,h,c,imp:imp||'',by:t.p}));t.pct=arr[arr.length-1][1]};
+ V('t4',[['2026-11-26',10,4,'Levantamento das vazões e dos bicos'],['2026-12-02',25,6,'Teste da faca de ar na WR037'],['2026-12-08',35,4,'Ajuste do ângulo; aguardando bico novo','Bico do jato contínuo em compra']]);
+ V('t5',[['2026-12-02',20,2,'Medições do espaço feitas'],['2026-12-04',30,2,'Primeira versão do layout'],['2026-12-09',40,2,'Revisão com a produção']]);
+ V('t6',[['2026-12-03',30,2,'Conceito do carrinho aprovado']]);
+ V('t3',[['2026-12-09',30,3,'Desenho da matriz revisado'],['2026-12-10',55,4,'Mordentes em andamento']]);
+ V('t9',[['2026-11-25',20,2,'Modelos 3D iniciados'],['2026-12-01',45,3,'Detalhamento de 4 de 9 insumos']]);
 
  const TY={t1:'8d',t2:'8d',t3:'8d',t4:'8d',t5:'proj',t6:'proj',t7:'cli',t8:'proj',t9:'proj',t10:'adm',t11:'fab',t12:'8d',t13:'8d',t14:'mel',t15:'mel',t16:'adm',t17:'proj',t18:'fab',t19:'mel',t20:'proj'};tasks.forEach(t=>t.tipo=TY[t.id]||'proj');
  const ET=t=>/Visita linha/.test(t)?'fab':/Treinamento|Aula/.test(t)?'tre':/Auditoria|Visita técnica/.test(t)?'cli':/Revisão de desenho|Try-out/.test(t)?'proj':'reu';ev.forEach(e=>e.tipo=ET(e.t));
@@ -325,8 +340,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.24.1',APP_DATE='11/12/2026';
-const CHANGES=[['1.24.1',['Exportar Excel corrigido no celular: o arquivo é baixado direto (o gerador agora vem junto com o app)']],['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.25',APP_DATE='11/12/2026';
+const CHANGES=[['1.25',['Nova tarefa é encaixada sozinha nos horários livres do dia, em pedaços de 30 min ou mais, com prévia antes de confirmar','Se não couber: continuar nos próximos dias, mudar o prazo ou empurrar tarefa de menor prioridade','“📈 Evolução”: registre % concluído, horas gastas, comentário e impedimento; o que falta é re-encaixado sozinho','Etiquetas “Em risco” e “Parada” (3 dias úteis sem registro) e painel “Minhas atividades em andamento” na aba Hoje','Relatório “Evolução das atividades” com gráfico real × ritmo ideal, em PDF e Excel','Coordenador recebe às 7h as atividades em risco e paradas']],['1.24.1',['Exportar Excel corrigido no celular: o arquivo é baixado direto (o gerador agora vem junto com o app)']],['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -543,6 +558,92 @@ function sugAct(e){const g=s=>e.target.closest(s);let x;
   sg.rec=1;sg.motivo=m.trim();save();render();toast(`Sugestão recusada · ${fn1(sg.by)} vai ver no app`);return true}
  if(x=g('[data-sgc]')){st.sug=st.sug.filter(y=>y.id!==x.dataset.sgc);save();render();return true}
  return false}
+
+// ---------- Encaixe automático e evolução das atividades
+const WD=d=>{const w=dow(d);return w>=1&&w<=5};
+function wdBetween(a,b){let n=0,d=a;while(d<b){d=add(d,1);if(WD(d))n++}return n}
+const lastEvo=t=>(t.evo&&t.evo.length)?t.evo[t.evo.length-1]:null;
+const pctOf=t=>t.st==='ok'?100:(t.pct||0);
+const spentH=t=>sumH(st.logs.filter(l=>l.tid===t.id));
+const startOf=t=>t.start||(t.evo&&t.evo[0]&&t.evo[0].d)||null;
+function sitOf(t){if(t.st==='ok')return'ok';if(t.due&&t.due<TODAY)return'late';
+ const le=lastEvo(t),ref=le?le.d:t.start;const began=t.st==='ea'||(t.pct||0)>0||!!le;
+ if(began&&ref&&ref<TODAY&&wdBetween(ref,TODAY)>3)return'parada';
+ const s0=startOf(t);if(t.due&&s0&&s0<TODAY&&t.due>s0){const ex=Math.min(1,diff(s0,TODAY)/diff(s0,t.due));if(ex>.25&&(t.pct||0)+15<ex*100)return'risco'}
+ return'ritmo'}
+const SIT={late:['Atrasada','var(--s-late)','⛔'],risco:['Em risco','var(--amber)','⚠️'],parada:['Parada','var(--mut)','⏸'],ritmo:['No ritmo','var(--s-prazo)','●'],ok:['Concluída','var(--s-ok)','✔']};
+const sitChip=k=>`<span class="chip" style="background:${SIT[k][1]};color:${k==='risco'?'#1b2233':'#fff'}">${SIT[k][2]} ${SIT[k][0]}</span>`;
+const futB=b=>b.d>TODAY||(b.d===TODAY&&b.s>=st.now);
+function freeOn(p,d,skip){if(d<TODAY)return[];let sl=slotsOf(p,d);
+ if(d===TODAY){const c=Math.ceil(st.now/30)*30;sl=sl.map(([a,b])=>[Math.max(a,c),b]).filter(([a,b])=>b>a)}
+ const busy=itemsOf(p,d).filter(i=>!(i.task&&skip&&skip.has(i.task.id))).map(i=>[i.s,i.e]);
+ for(const[bs,be]of busy)sl=sl.flatMap(([a,b])=>be<=a||bs>=b?[[a,b]]:[[a,bs],[be,b]].filter(([x,y])=>y-x>=30));
+ return sl.filter(([a,b])=>b-a>=30)}
+function fitInto(t,need,d0,d1){let d=d0;const out=[];
+ for(;need>0&&d<=d1;d=add(d,1)){if(!capOf(t.p,d))continue;for(const[a,b]of freeOn(t.p,d)){if(need<=0)break;const len=Math.min(b-a,need);const x={d,s:a,e:a+len};t.sl.push(x);out.push(x);need-=len}}
+ return need}
+const blkTxt=L=>{const g={};L.forEach(b=>(g[b.d]=g[b.d]||[]).push(`${hm(b.s)}–${hm(b.e)}`));return Object.entries(g).sort().map(([d,v])=>`<li><b>${d===TODAY?'Hoje':d===add(TODAY,1)?'Amanhã':DW[dow(d)]+' '+br(d)}</b> · ${v.join(' · ')}</li>`).join('')};
+function fitDlg(t,mode){const p=t.p,f=$('frm'),d=$('dlg');if(d.open)d.close();
+ const snap=st.tasks.filter(x=>x.p===p).map(x=>[x,x.sl.slice(),x.due]);const restore=()=>snap.forEach(([x,sl,du])=>{x.sl=sl.slice();x.due=du});
+ const lim=()=>t.due&&t.due>=TODAY?t.due:add(TODAY,20);let ok=false,cur=mode;
+ const run=m=>{restore();cur=m;t.sl=t.sl.filter(b=>!futB(b));const need=Math.round(Math.max(0,t.h)*60);let left=need,moves=[],nd=null;
+  if(m==='hoje')left=fitInto(t,need,TODAY,TODAY);
+  else if(m==='prazo'||m==='cont')left=fitInto(t,need,TODAY,lim());
+  else if(m==='novo'){left=fitInto(t,need,TODAY,add(TODAY,45));const L=t.sl.filter(futB);if(L.length){nd=L.map(b=>b.d).sort().pop();if(!t.due||nd>t.due)t.due=nd;else nd=null}}
+  else if(m==='empurra'){const low=st.tasks.filter(x=>x.p===p&&x!==t&&x.st!=='ok'&&x.pr>t.pr&&x.sl.some(b=>b.d===TODAY&&futB(b)));
+   const rem=low.map(x=>{const r=x.sl.filter(b=>b.d===TODAY&&futB(b));x.sl=x.sl.filter(b=>!r.includes(b));return[x,r.reduce((s,b)=>s+b.e-b.s,0)]});
+   left=fitInto(t,need,TODAY,TODAY);
+   rem.sort((a,b)=>a[0].pr-b[0].pr).forEach(([x,mn])=>{const before=x.sl.length;fitInto(x,mn,TODAY,x.due&&x.due>add(TODAY,1)?x.due:add(TODAY,20));moves.push([x,x.sl.slice(before)])})}
+  return{left,moves,nd}};
+ const draw=R=>{const L=t.sl.filter(futB),canPush=st.tasks.some(x=>x.p===p&&x!==t&&x.st!=='ok'&&x.pr>t.pr&&x.sl.some(b=>b.d===TODAY&&futB(b)));
+  f.innerHTML=`<h2>Encaixar “${esc(t.t)}”</h2><p class="meta">${esc(pp(p).n)} · ${h1(t.h)} h${t.due?` · prazo ${br(t.due)}`:''} · pedaços de no mínimo 30 min nos horários livres</p>
+  ${L.length?`<ul class="dl">${blkTxt(L)}</ul>`:'<p class="empty">Nenhum horário livre encontrado.</p>'}
+  ${R.moves.length?`<div class="demo" style="margin:8px 0">Para abrir espaço hoje:${R.moves.map(([x,b])=>`<br>• “${esc(x.t)}” (P${x.pr}) vai para ${b.length?b.map(z=>`${z.d===TODAY?'hoje':br(z.d)} ${hm(z.s)}–${hm(z.e)}`).join(', '):'sem horário (replaneje depois)'}`).join('')}</div>`:''}
+  ${R.nd?`<div class="demo" style="margin:8px 0">Novo prazo: <b>${br(R.nd)}</b> (dia em que termina de caber)</div>`:''}
+  ${R.left>0?`<div class="demo" style="margin:8px 0;border-color:var(--amber)"><b>Faltam ${h1(R.left/60)} h</b> que não cabem ${cur==='hoje'||cur==='empurra'?'hoje':'até o prazo'}. O que fazer?</div>
+   <div class="ft" style="flex-wrap:wrap;justify-content:flex-start">${cur!=='cont'&&cur!=='prazo'?`<button type="button" class="b" data-fm="cont">Continuar nos próximos dias</button>`:''}<button type="button" class="b" data-fm="novo">Mudar o prazo para caber</button>${canPush&&cur!=='empurra'?`<button type="button" class="b" data-fm="empurra">Empurrar tarefa de menor prioridade</button>`:''}</div>`:''}
+  <div class="ft"><button type="button" class="b" data-fx="1">Agora não</button><button type="button" class="b pri" data-fok="1" ${L.length?'':'disabled'}>Confirmar encaixe</button></div>`};
+ f.onsubmit=e=>e.preventDefault();
+ f.onclick=e=>{const m=e.target.closest('[data-fm]');if(m)return draw(run(m.dataset.fm));
+  if(e.target.closest('[data-fx]')){restore();ok=true;d.close();render();return toast('Sem horário reservado. Use “Encaixar” quando quiser.')}
+  if(e.target.closest('[data-fok]')){ok=true;const L=t.sl.filter(futB);save();d.close();render();toast(`Encaixado: ${L.length} pedaço(s), ${h1(L.reduce((s,b)=>s+b.e-b.s,0)/60)} h${L.length?' · começa '+(L[0].d===TODAY?'hoje':br(L[0].d))+' '+hm(L[0].s):''}`)}};
+ d.addEventListener('close',()=>{if(!ok){restore();render()}},{once:true});
+ draw(run(mode));d.showModal()}
+function autoFit(t){t.sl=t.sl.filter(b=>!futB(b));const lim=t.due&&t.due>=TODAY?t.due:add(TODAY,20);return fitInto(t,Math.round(Math.max(0,t.h)*60),TODAY,lim)}
+function evoForm(id){const t=tk(id);if(!t)return;const f=$('frm'),d=$('dlg');if(d.open)d.close();
+ const le=lastEvo(t),since=b=>!le||b.d>le.d||(b.d===le.d&&b.s>=(le.m||0));
+ const past=t.sl.filter(b=>!futB(b)&&since(b)&&b.d<=TODAY).reduce((s,b)=>s+Math.min(b.e,b.d===TODAY?st.now:b.e)-b.s,0)/60;
+ const logged=sumH(st.logs.filter(l=>l.tid===t.id&&!l.evo&&(!le||l.d>=le.d)));
+ const gast=Math.max(0,Math.round((past-logged)*2)/2),pc0=t.pct||0;
+ f.innerHTML=`<h2>📈 Registrar evolução</h2><p class="meta">${chip(t.pr)}${esc(t.t)} · ${esc(pp(t.p).n)}${t.due?` · prazo ${br(t.due)}`:''}</p>
+ <label class="f" for="vp">Quanto já está concluído: <b id="vpo">${pc0}%</b><input id="vp" type="range" min="0" max="100" step="10" value="${pc0}"></label>
+ <div class="g2"><label class="f" for="vh">Horas gastas desde o último registro<input id="vh" type="number" min="0" step="0.5" value="${gast}"></label>
+ <label class="f" for="vf">Horas que ainda faltam<input id="vf" type="number" min="0" step="0.5" value="${Math.max(0,Math.round((t.h-gast)*2)/2)}"></label></div>
+ <label class="f" for="vc">O que avançou / próximo passo<input id="vc" placeholder="Ex.: Medições feitas; falta montar o relatório"></label>
+ <label class="f" for="vi">Impedimento (opcional)<input id="vi" placeholder="Ex.: Aguardando peça do fornecedor" value="${esc(le&&le.imp&&pc0<100?le.imp:'')}"></label>
+ ${t.evo&&t.evo.length?`<details><summary class="meta">Histórico (${t.evo.length})</summary><ul class="dl">${t.evo.slice().reverse().map(v=>`<li><span>${br(v.d)} · <b>${v.pct}%</b>${v.c?` · ${esc(v.c)}`:''}${v.imp?`<br><span class="meta">Impedimento: ${esc(v.imp)}</span>`:''}</span><b class="num">${v.h?h1(v.h)+' h':''}</b></li>`).join('')}</ul></details>`:''}
+ <p class="meta">As horas gastas entram no relatório de horas. O que falta é encaixado sozinho nos próximos horários livres.</p>
+ <div class="ft"><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Salvar evolução</button></div>`;
+ let fTouched=false;
+ f.oninput=e=>{if(e.target.id==='vp'){$('vpo').textContent=e.target.value+'%';if(e.target.value==='100'&&!fTouched)$('vf').value=0}
+  if(e.target.id==='vf')fTouched=true;if(e.target.id==='vh'&&!fTouched)$('vf').value=Math.max(0,Math.round((t.h-(Number(e.target.value)||0))*2)/2)};
+ f.onchange=null;f.onclick=e=>{if(e.target.closest('[data-x]'))d.close()};
+ f.onsubmit=e=>{e.preventDefault();const pct=Number($('vp').value),h=Math.max(0,Number($('vh').value)||0),falta=Math.max(0,Number($('vf').value)||0),c=$('vc').value.trim(),imp=$('vi').value.trim();
+  if(pct<pc0&&!confirm('A porcentagem ficou menor que a anterior. Salvar assim mesmo?'))return;
+  const v={id:uid('v'),d:TODAY,m:st.now,pct,h,c,imp,by:st.me};t.evo=[...(t.evo||[]),v];t.pct=pct;
+  if(h>0)st.logs.push({id:uid('l'),p:t.p,d:TODAY,h,tipo:t.tipo,tid:t.id,desc:c?'Evolução: '+c:'Evolução registrada',evo:v.id});
+  if(pct>=100){t.st='ok';t.done=TODAY;t.sl=t.sl.filter(b=>!futB(b));save();d.close();render();toast('Atividade concluída · 100%');return concluded(t)}
+  t.st='ea';t.h=falta;let msg=`Evolução salva: ${pct}%`;
+  if(falta>0){const left=autoFit(t),L=t.sl.filter(futB);msg+=L.length?` · ${h1(falta-left/60)} h encaixadas, a partir de ${L[0].d===TODAY?'hoje':br(L[0].d)} ${hm(L[0].s)}`:'';if(left>0)msg+=` · ${h1(left/60)} h não couberam até o prazo`}
+  else t.sl=t.sl.filter(b=>!futB(b));
+  save();d.close();render();toast(msg)};
+ d.showModal()}
+function actCard(t){const k=sitOf(t),le=lastEvo(t),p=pctOf(t);
+ return `<li class="ac"><div style="flex:1;min-width:0"><div>${chip(t.pr)}<b>${esc(t.t)}</b> ${k!=='ritmo'?sitChip(k):''}</div>
+ <div class="pg" title="${p}% concluído"><i style="width:${p}%"></i></div>
+ <div class="meta">${p}% · ${t.due?`prazo ${br(t.due)}`:'sem prazo'} · faltam ${h1(t.h)} h${t.sl.some(futB)?` · próximo: ${(b=>(b.d===TODAY?'hoje':br(b.d))+' '+hm(b.s))(t.sl.filter(futB).sort((a,b)=>a.d.localeCompare(b.d)||a.s-b.s)[0])}`:' · <b>sem horário</b>'}</div>
+ ${le&&le.c?`<div class="meta">“${esc(le.c)}” · ${br(le.d)}</div>`:''}${le&&le.imp?`<div class="meta" style="color:var(--amber)">Impedimento: ${esc(le.imp)}</div>`:''}</div>
+ <div class="acb"><button class="b sm" data-evo="${t.id}">📈 Evolução</button><button class="b sm" data-fit="${t.id}">Encaixar hoje</button></div></li>`}
 function vHoje(){
  const me=st.me,mine=st.tasks.filter(t=>t.p===me&&t.st!=='ok'),cf=conflicts(me);
  const dueT=mine.filter(t=>t.due===TODAY),late=mine.filter(t=>t.due&&t.due<TODAY),p1=mine.filter(t=>t.pr===1);
@@ -573,7 +674,9 @@ function vHoje(){
    <div class="ft" style="justify-content:flex-start;margin-top:12px"><button class="b pri" data-plan="${me}">Planejar minha semana</button><button class="b" data-new="1">+ Nova tarefa ou compromisso</button><button class="b" data-log="">+ Apontar horas</button></div>
    <p class="meta" style="margin-top:8px">Apontado hoje: ${fH(sumH(st.logs.filter(l=>l.p===me&&l.d===TODAY)))}</p>
   </section>
- </div>`;
+ </div>
+ ${mine.length?`<section class="panel"><h2>Minhas atividades em andamento</h2><p class="meta" style="margin-top:-6px">Registre a evolução e o app encaixa o que falta nos seus horários livres.</p>
+  <ul class="acl">${mine.slice().sort((a,b)=>({late:0,risco:1,parada:2,ritmo:3}[sitOf(a)]-{late:0,risco:1,parada:2,ritmo:3}[sitOf(b)])||a.pr-b.pr||(a.due||'9').localeCompare(b.due||'9')).map(actCard).join('')}</ul></section>`:''}`;
 }
 
 function vAgenda(){
@@ -745,6 +848,7 @@ function vRel(){
  const list=r.mode==='pessoa'?repTasks(sc.ids).sort((a,b)=>({late:0,prazo:1,ok:2}[cls(a)]-{late:0,prazo:1,ok:2}[cls(b)])||(a.due||'9').localeCompare(b.due||'9')):[];
  const SL={ok:['Concluída','var(--green)'],prazo:['No prazo','var(--blue)'],late:['Atrasada','var(--red)']};const AC=acoesCharts(sc,S);
  if(st.rep.kind==='horas')return relHead()+vHoras();
+ if(st.rep.kind==='evo')return relHead()+vEvo();
  return `${relHead()}
  <p class="demo">${esc(sc.name)} · ${esc(sc.sub)} · ${esc(perLabel())} · ações contadas pelo prazo · situação em ${br(TODAY)}/${YR()}</p>
  <div class="kpis">
@@ -814,7 +918,14 @@ function loadXlsx(){const ld=src=>new Promise((ok,no)=>{const s=document.createE
 async function makeXlsx(){const X=await loadXlsx(),wb=X.utils.book_new(),H=st.rep.kind==='horas';
  const dt=d=>d?new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)):'';const h1=v=>Math.round((v||0)*10)/10;
  const add=(nm,rows,w)=>{const ws=X.utils.aoa_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=w.map(x=>({wch:x}));if(rows.length>1)ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};X.utils.book_append_sheet(wb,ws,nm)};
- if(!H){const sc=repScope(),S=stats(sc.ids),T=S.tot,SL={ok:'Concluída',prazo:'No prazo',late:'Atrasada'};
+ if(st.rep.kind==='evo'){const L=evoTasks();
+  add('Atividades',[['Colaborador','Prioridade','Atividade','Projeto','Início','Prazo','% concluído','Horas gastas','Horas restantes','Situação','Registros','Último registro','Último comentário','Impedimento'],
+   ...L.map(t=>{const le=lastEvo(t);return[pp(t.p).n,'P'+t.pr,t.t,t.proj||'',dt(startOf(t)),dt(t.due),pctOf(t)/100,h1(spentH(t)),t.st==='ok'?0:h1(t.h),SIT[sitOf(t)][0],(t.evo||[]).length,dt(le&&le.d),le&&le.c||'',t.st!=='ok'&&le&&le.imp||'']})],[22,10,44,18,12,12,12,12,14,12,10,14,44,30]);
+  const wa=wb.Sheets.Atividades;L.forEach((_,i)=>{const c=wa['G'+(i+2)];if(c)c.z='0%'});
+  const hist=[];L.forEach(t=>(t.evo||[]).forEach(v=>hist.push([dt(v.d),pp(t.p).n,t.t,v.pct/100,h1(v.h),v.c||'',v.imp||'',pp(v.by).n])));hist.sort((a,b)=>a[0]-b[0]);
+  add('Histórico',[['Data','Colaborador','Atividade','% concluído','Horas','Comentário','Impedimento','Registrado por'],...hist],[12,22,44,12,8,50,30,22]);
+  const wh=wb.Sheets['Histórico'];hist.forEach((_,i)=>{const c=wh['D'+(i+2)];if(c)c.z='0%'})}
+ else if(!H){const sc=repScope(),S=stats(sc.ids),T=S.tot,SL={ok:'Concluída',prazo:'No prazo',late:'Atrasada'};
   add('Resumo',[['Colaborador','Função','Ações','Concluídas','Concluídas no prazo','Pendentes no prazo','Atrasadas','% concluídas'],
    ...S.rows.map(r=>[pp(r.p).n,pp(r.p).r||'',r.total,r.ok,r.okp,r.prazo,r.late,r.total?r.ok/r.total:0]),
    ...(S.rows.length>1?[['Total','',T.total,T.ok,T.okp,T.prazo,T.late,T.total?T.ok/T.total:0]]:[])],[24,22,8,11,12,12,10,12]);
@@ -836,12 +947,12 @@ async function saveFile(blob,name,label){
  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name!=='AbortError')dl()}}
  else dl()}
 async function exportXlsx(btn){btn.disabled=true;const old=btn.textContent;btn.textContent='Gerando Excel…';
- try{const H=st.rep.kind==='horas',blob=await makeXlsx(),sc=repScope();await saveFile(blob,`Relatorio_${H?'horas':'acoes'}_${sc.name.normalize('NFD').replace(/[^\w]+/g,'_')}_${TODAY}.xlsx`,'Excel')}
+ try{const H=st.rep.kind==='horas',blob=await makeXlsx(),sc=repScope();await saveFile(blob,`Relatorio_${st.rep.kind==='evo'?'evolucao':H?'horas':'acoes'}_${sc.name.normalize('NFD').replace(/[^\w]+/g,'_')}_${TODAY}.xlsx`,'Excel')}
  catch(e){console.error(e);toast('Não consegui gerar o Excel'+(e&&e.message?': '+e.message:'')+'. Verifique a internet e tente de novo.')}
  btn.disabled=false;btn.textContent=old}
 async function exportPdf(btn){
  btn.disabled=true;const old=btn.textContent;btn.textContent='Gerando PDF…';
- try{const H=st.rep.kind==='horas';const blob=await (H?makePdfH():makePdf());const sc=repScope();const name=`Relatorio_${H?'horas':'acoes'}_${sc.name.normalize('NFD').replace(/[^\w]+/g,'_')}_${TODAY}.pdf`;
+ try{const H=st.rep.kind==='horas',E=st.rep.kind==='evo';const blob=await (E?makePdfE():H?makePdfH():makePdf());const sc=repScope();const name=`Relatorio_${E?'evolucao':H?'horas':'acoes'}_${sc.name.normalize('NFD').replace(/[^\w]+/g,'_')}_${TODAY}.pdf`;
   if(DL){try{await DL.save({filename:name,data:blob});toast('PDF salvo. Anexe no e-mail ou no WhatsApp.')}catch(e){toast(e&&e.code==='declined'?'Exportação cancelada':e&&e.code==='host_unavailable'?'Este app não salva arquivos: abra o link no navegador.':'Não foi possível salvar o PDF aqui.')}}
   else{const f=new File([blob],name,{type:'application/pdf'});
    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Relatório de ações'}).catch(()=>{})}
@@ -974,9 +1085,80 @@ async function makePdfH(){
   d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(...NV);d.text(fH(a.h),196,y+4,{align:'right'});y+=7+ln.length*4;d.setDrawColor(217,223,238);d.line(14,y-2,196,y-2)});
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MU);d.text('Agenda inteligente · Engenharia de Processos · dados de exemplo',14,290);d.text(`Página ${i}/${n}`,196,290,{align:'right'})}
  return d.output('blob')}
+
+// ---------- Relatório de evolução das atividades
+const SORD={late:0,risco:1,parada:2,ritmo:3,ok:4};
+function evoTasks(){const sc=repScope(),r=perRange(),r0=r?r[0]:add(TODAY,-30),r1=r?r[1]:TODAY;
+ return st.tasks.filter(t=>sc.ids.includes(t.p)&&(t.st!=='ok'||(t.done&&t.done>=r0&&t.done<=r1))).sort((a,b)=>SORD[sitOf(a)]-SORD[sitOf(b)]||a.pr-b.pr||(a.due||'9').localeCompare(b.due||'9'))}
+function evoPts(t){const s0=startOf(t)||TODAY,pts=[{d:s0,pct:0,c:'Início'}];(t.evo||[]).forEach(v=>pts.push({d:v.d,pct:v.pct,c:v.c,imp:v.imp,h:v.h}));
+ if(t.st==='ok'&&t.done&&!pts.some(x=>x.pct===100))pts.push({d:t.done,pct:100,c:'Concluída'});
+ const end=[t.due||TODAY,TODAY,...pts.map(x=>x.d)].sort().pop();return{s0,end,pts}}
+function evoChart(t){const{s0,end,pts}=evoPts(t),span=Math.max(1,diff(s0,end)),X=d=>Math.max(0,Math.min(100,diff(s0,d)/span*100)),Y=p=>100-p;
+ const line=pts.map(x=>`${X(x.d)},${Y(x.pct)}`).join(' '),open=t.st!=='ok',lp=pts[pts.length-1];
+ return `<div class="ec"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  ${[0,50,100].map(y=>`<line x1="0" x2="100" y1="${y}" y2="${y}" stroke="var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}
+  ${t.due?`<line x1="0" y1="100" x2="${X(t.due)}" y2="0" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`:''}
+  ${TODAY<=end?`<line x1="${X(TODAY)}" x2="${X(TODAY)}" y1="0" y2="100" stroke="var(--soft)" stroke-width="1" vector-effect="non-scaling-stroke"/>`:''}
+  <polyline points="${line}${open&&lp.d<TODAY?` ${X(TODAY)},${Y(lp.pct)}`:''}" fill="none" stroke="var(--s-prazo)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+  ${pts.map((x,i)=>i?`<span class="dt" style="left:${X(x.d)}%;top:${Y(x.pct)}%${x.pct===100?';background:var(--s-ok)':''}" data-tip="${tipA(`${br(x.d)} · ${x.pct}%${x.h?` · ${h1(x.h)} h`:''}${x.c?'\n'+x.c:''}${x.imp?'\nImpedimento: '+x.imp:''}`)}"></span>`:'').join('')}</div>
+ <div class="ecx"><span>${br(s0)}</span>${TODAY<end&&TODAY>s0?`<span>hoje</span>`:''}<span>${t.due?'prazo '+br(t.due):br(end)}</span></div>`}
+function evoStats(L){const c={late:0,risco:0,parada:0,ritmo:0,ok:0};L.forEach(t=>c[sitOf(t)]++);return c}
+function vEvo(){const sc=repScope(),L=evoTasks(),C=evoStats(L);
+ return `<p class="demo">${esc(sc.name)} · ${esc(perLabel())} · atividades abertas + concluídas no período · situação em ${br(TODAY)}/${YR()}</p>
+ <div class="kpis">
+  <div class="kpi nv"><div class="n">${C.ritmo}</div><div class="l">no ritmo</div></div>
+  <div class="kpi" style="${C.risco?'background:var(--ambg)':''}"><div class="n">${C.risco}</div><div class="l">⚠️ em risco</div></div>
+  <div class="kpi"><div class="n">${C.parada}</div><div class="l">⏸ paradas (3+ dias úteis sem registro)</div></div>
+  <div class="kpi" style="${C.late?'background:var(--redbg)':''}"><div class="n" style="color:var(--red)">${C.late}</div><div class="l">atrasadas</div></div>
+  <div class="kpi"><div class="n" style="color:var(--green)">${C.ok}</div><div class="l">concluídas no período</div></div>
+ </div>
+ <section class="panel"><h2>Evolução de cada atividade</h2>
+  <div class="vzlg" aria-hidden="true"><span><i style="background:var(--s-prazo)"></i>Evolução real (% concluído)</span><span><i style="background:transparent;border-top:2px dashed var(--mut);border-radius:0;height:0;width:16px"></i>Ritmo ideal até o prazo</span></div>
+  <p class="meta" style="margin-top:0">Toque nos pontos para ver o comentário de cada registro.</p>
+  ${L.length?L.map(t=>{const k=sitOf(t),le=lastEvo(t),g=spentH(t),p=pctOf(t);return `<div class="ev">
+   <div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0">${chip(t.pr)}<b>${esc(t.t)}</b><br><span class="meta">${esc(pp(t.p).n)}${t.proj?' · '+esc(t.proj):''} · ${t.due?'prazo '+br(t.due):'sem prazo'}</span></div>${sitChip(k)}</div>
+   <div class="pg"><i style="width:${p}%"></i></div>
+   <div class="meta"><b>${p}%</b> · gasto ${h1(g)} h${t.st!=='ok'?` · faltam ${h1(t.h)} h (total previsto ${h1(g+t.h)} h)`:''} · ${(t.evo||[]).length} registro(s)${le?` · último em ${br(le.d)}`:''}</div>
+   ${(t.evo||[]).length?evoChart(t):`<p class="meta" style="margin:4px 0 0">${t.st==='ok'?'Concluída sem registros de evolução.':'Ainda sem registro de evolução.'}</p>`}
+   ${le&&le.c?`<p style="margin:6px 0 0">“${esc(le.c)}”</p>`:''}${le&&le.imp&&t.st!=='ok'?`<p class="meta" style="color:var(--amber);margin:2px 0 0">Impedimento: ${esc(le.imp)}</p>`:''}
+   ${(t.evo||[]).length?`<details><summary class="meta">Histórico</summary><ul class="dl">${t.evo.slice().reverse().map(v=>`<li><span>${br(v.d)} · <b>${v.pct}%</b>${v.c?` · ${esc(v.c)}`:''}${v.imp?`<br><span class="meta">Impedimento: ${esc(v.imp)}</span>`:''}</span><b class="num">${v.h?h1(v.h)+' h':''}</b></li>`).join('')}</ul></details>`:''}
+  </div>`}).join(''):'<p class="empty">Nenhuma atividade no período.</p>'}
+ </section>`}
+function evoText(){const sc=repScope(),L=evoTasks(),C=evoStats(L);
+ return[`Evolução das atividades – ${sc.name}`,`${perLabel()} · situação em ${br(TODAY)}/${YR()}`,``,`No ritmo: ${C.ritmo} · Em risco: ${C.risco} · Paradas: ${C.parada} · Atrasadas: ${C.late} · Concluídas: ${C.ok}`,``,
+  ...L.filter(t=>t.st!=='ok').map(t=>{const k=sitOf(t),le=lastEvo(t);return`${SIT[k][2]} ${t.t} – ${pp(t.p).n.split(' ')[0]}: ${pctOf(t)}%${t.due?` (prazo ${br(t.due)})`:''}${le&&le.c?` · “${le.c}”`:''}${le&&le.imp?` · impedimento: ${le.imp}`:''}`})].join('\n')}
+async function makePdfE(){
+ const {jsPDF}=await loadPdf();const d=new jsPDF({unit:'mm',format:'a4'});const sc=repScope(),L=evoTasks(),C=evoStats(L);const tx=s=>String(s||'').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[^\x00-\xFF]/g,'');
+ const NV=[26,43,124],CY=[0,173,239],RD=[220,60,61],GR=[10,172,35],BL=[37,125,224],AM=[227,155,23],TX=[58,58,58],MU=[107,107,107],GRD=[217,223,238];
+ const SC={late:RD,risco:AM,parada:MU,ritmo:BL,ok:GR};
+ d.setFillColor(...NV);d.rect(0,0,210,30,'F');d.setFillColor(...CY);d.rect(0,30,147,2,'F');d.setFillColor(...RD);d.rect(147,30,63,2,'F');
+ d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(18);d.text('Evolução das atividades',14,14);
+ d.setFont('helvetica','normal');d.setFontSize(11);d.setTextColor(...CY);d.text(tx(`${sc.name} · ${perLabel()}`),14,22);
+ d.setTextColor(200,210,240);d.setFontSize(9);d.text(tx(`Situação em ${br(TODAY)}/${YR()} · Engenharia de Processos`),14,27);
+ let y=38;[['No ritmo',C.ritmo,BL],['Em risco',C.risco,AM],['Paradas',C.parada,MU],['Atrasadas',C.late,RD],['Concluídas',C.ok,GR]].forEach(([l,n,c],i)=>{const x=14+i*36.6;d.setFillColor(238,243,250);d.roundedRect(x,y,34,18,2,2,'F');d.setFont('helvetica','bold');d.setFontSize(16);d.setTextColor(...c);d.text(String(n),x+4,y+9);d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...MU);d.text(l,x+4,y+15)});
+ y+=26;d.setFontSize(8);d.setTextColor(...MU);d.setDrawColor(...BL);d.setLineWidth(.6);d.line(14,y,22,y);d.text('Evolução real',24,y+1);d.setDrawColor(...MU);d.setLineDashPattern([1.2,1.2],0);d.line(50,y,58,y);d.setLineDashPattern([],0);d.text('Ritmo ideal até o prazo',60,y+1);y+=6;
+ if(!L.length){d.setFontSize(10);d.text('Nenhuma atividade no período.',14,y+4)}
+ L.forEach(t=>{const k=sitOf(t),le=lastEvo(t),p=pctOf(t),g=spentH(t);if(y>250){d.addPage();y=18}
+  const lines=d.splitTextToSize(tx(`P${t.pr} · ${t.t}`),118);d.setFont('helvetica','bold');d.setFontSize(10.5);d.setTextColor(...TX);d.text(lines,14,y+4);
+  d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(...SC[k]);d.text(SIT[k][0],196,y+4,{align:'right'});
+  let yy=y+4+lines.length*4.4;d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...MU);
+  d.text(tx(`${pp(t.p).n}${t.proj?' · '+t.proj:''} · ${t.due?'prazo '+br(t.due):'sem prazo'} · ${p}% · gasto ${h1(g)} h${t.st!=='ok'?` · faltam ${h1(t.h)} h`:''}`),14,yy);yy+=3;
+  d.setFillColor(238,243,250);d.rect(14,yy,118,2.6,'F');d.setFillColor(...GR);d.rect(14,yy,118*p/100,2.6,'F');yy+=5;
+  if(le&&le.c){const cl=d.splitTextToSize(tx(`"${le.c}" (${br(le.d)})`),118);d.setTextColor(...TX);d.text(cl,14,yy+2);yy+=cl.length*3.8}
+  if(le&&le.imp&&t.st!=='ok'){d.setTextColor(...AM);d.text(tx('Impedimento: '+le.imp),14,yy+2);yy+=3.8}
+  const{s0,end,pts}=evoPts(t),span=Math.max(1,diff(s0,end)),cx=138,cw=58,cy=y+2,chh=20,X=dd=>cx+Math.max(0,Math.min(1,diff(s0,dd)/span))*cw,Y=v=>cy+chh-v/100*chh;
+  d.setDrawColor(...GRD);d.setLineWidth(.2);[0,50,100].forEach(v=>d.line(cx,Y(v),cx+cw,Y(v)));
+  if(t.due){d.setDrawColor(...MU);d.setLineDashPattern([1,1],0);d.line(cx,Y(0),X(t.due),Y(100));d.setLineDashPattern([],0)}
+  d.setDrawColor(...BL);d.setLineWidth(.6);for(let i=1;i<pts.length;i++)d.line(X(pts[i-1].d),Y(pts[i-1].pct),X(pts[i].d),Y(pts[i].pct));
+  const lp=pts[pts.length-1];if(t.st!=='ok'&&lp.d<TODAY)d.line(X(lp.d),Y(lp.pct),X(TODAY),Y(lp.pct));
+  d.setFillColor(...BL);pts.slice(1).forEach(x=>d.circle(X(x.d),Y(x.pct),.9,'F'));
+  d.setFontSize(6.5);d.setTextColor(...MU);d.text(br(s0),cx,cy+chh+3);d.text(t.due?br(t.due):br(end),cx+cw,cy+chh+3,{align:'right'});
+  y=Math.max(yy,cy+chh+4)+3;d.setDrawColor(...GRD);d.setLineWidth(.2);d.line(14,y,196,y);y+=3});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(...MU);d.text('Agenda inteligente · Engenharia de Processos',14,290);d.text(`Página ${i}/${n}`,196,290,{align:'right'})}
+ return d.output('blob')}
 function relHead(){const r=st.rep;
  return `<h2 style="font-size:26px">Relatórios</h2>
- <div class="tools"><div class="seg" role="group" aria-label="Relatório">${[['acoes','Ações'],['horas','Horas por atividade']].map(([v,l])=>`<button type="button" aria-pressed="${r.kind===v}" data-rk="${v}">${l}</button>`).join('')}</div>
+ <div class="tools"><div class="seg" role="group" aria-label="Relatório">${[['acoes','Ações'],['horas','Horas por atividade'],['evo','Evolução das atividades']].map(([v,l])=>`<button type="button" aria-pressed="${r.kind===v}" data-rk="${v}">${l}</button>`).join('')}</div>
  <div class="seg" role="group" aria-label="Escopo">${[['pessoa','Por colaborador'],['grupo','Por grupo']].map(([v,l])=>`<button type="button" aria-pressed="${r.mode===v}" data-rm="${v}">${l}</button>`).join('')}</div>
   ${r.mode==='pessoa'?`<select id="rp-who" aria-label="Colaborador" class="b">${PEOPLE.map(p=>`<option value="${p.id}" ${p.id===r.who?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`
    :`<select id="rp-grp" aria-label="Grupo" class="b">${st.groups.map(g=>`<option value="${g.id}" ${g.id===r.grp?'selected':''}>${esc(g.n)}</option>`).join('')}</select><button class="b sm" data-newgrp="1">+ Grupo</button>`}
@@ -1013,6 +1195,7 @@ function edit(id,isNew){
  <div class="g2 onlyT"><label class="f" for="fs">Início<input id="fs" type="date" value="${t?t.start||'':TODAY}"></label><label class="f" for="fd">Prazo<input id="fd" type="date" value="${t?t.due||'':''}"></label></div>
  <div class="g2 onlyT"><label class="f" for="fh">Horas estimadas<input id="fh" type="number" min="0.5" step="0.5" value="${t?t.h:4}"></label>
  <label class="f" for="fx">Status<select id="fx">${[['ni','Não iniciada'],['ea','Em andamento'],['ok','Concluída']].map(([v,l])=>`<option value="${v}" ${(t?t.st:'ni')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
+ <label class="f onlyT" for="fq" id="fqw">Quando fazer<select id="fq">${t?'<option value="manter">Manter os horários atuais</option>':''}<option value="hoje">Encaixar hoje nos horários livres</option><option value="prazo">Encaixar até o prazo</option><option value="manual">${t?'Tirar da agenda (sem horário)':'Não reservar horário agora'}</option></select></label>
  <div class="onlyT" id="fdone" hidden><div class="demo" style="margin:0 0 8px">Atividade já feita: informe quando foi. Ela entra na agenda ocupando esse horário e as horas vão para o relatório.</div>
   <label class="f" for="fdd">Data em que foi feita<input id="fdd" type="date" value="${t?.feito?.d||t?.done||TODAY}" max="${TODAY}"></label>
   <div class="g2"><label class="f" for="fdi">Início${tSel('fdi',hm(t?.feito?.s??Math.max(360,Math.floor((st.now-60)/30)*30)),'Início')}</label><label class="f" for="fde">Término${tSel('fde',hm(t?.feito?.e??Math.max(390,Math.floor(st.now/30)*30)),'Término')}</label></div></div>
@@ -1020,10 +1203,10 @@ function edit(id,isNew){
  <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das${tSel('es','14:00','Das')}</label><label class="f" for="ee">Até${tSel('ee','15:00','Até')}</label></div>
  <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="dia">Diário (todos os dias)</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Semanal</option><option value="qz">Quinzenal (a cada 2 semanas)</option><option value="mes">Mensal (mesmo dia do mês)</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${p.id===st.me?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div></div>
- <div class="ft">${t?`${canEditT(t)?'<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button>':''}<button type="button" class="b" data-log="${t.id}">Apontar horas</button>`:''}<button type="button" class="b" data-x="1">${t&&!canEditT(t)?'Fechar':'Cancelar'}</button>${t&&!canEditT(t)?'':'<button class="b pri" type="submit" id="fok">Salvar</button>'}</div>`;
+ <div class="ft">${t?`${canEditT(t)?'<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button>':''}<button type="button" class="b" data-log="${t.id}">Apontar horas</button>${t.st!=='ok'&&canEditT(t)?`<button type="button" class="b" data-evo="${t.id}">📈 Evolução</button>`:''}`:''}<button type="button" class="b" data-x="1">${t&&!canEditT(t)?'Fechar':'Cancelar'}</button>${t&&!canEditT(t)?'':'<button class="b pri" type="submit" id="fok">Salvar</button>'}</div>`;
  let kind='task';
  const sugMode=()=>{const np=$('fp').value;return kind==='task'&&np!==st.me&&!(t&&t.p===np)&&(!ADM()||!!$('fsgk')?.checked)};
- const upd=()=>{$('fdone').hidden=kind!=='task'||$('fx').value!=='ok';const np=$('fp').value,other=kind==='task'&&np!==st.me&&!(t&&t.p===np);if($('fsgw'))$('fsgw').hidden=!other;$('fsg').hidden=!sugMode();if($('fok'))$('fok').textContent=sugMode()?`Enviar sugestão a ${fn1(np)}`:'Salvar'};
+ const upd=()=>{$('fdone').hidden=kind!=='task'||$('fx').value!=='ok';$('fqw').hidden=kind!=='task'||$('fx').value==='ok'||sugMode()||(t&&!canEditT(t));const np=$('fp').value,other=kind==='task'&&np!==st.me&&!(t&&t.p===np);if($('fsgw'))$('fsgw').hidden=!other;$('fsg').hidden=!sugMode();if($('fok'))$('fok').textContent=sugMode()?`Enviar sugestão a ${fn1(np)}`:'Salvar'};
  f.onchange=e=>{if(['fp','fsgk','fx'].includes(e.target.id))upd();if(['fdi','fde'].includes(e.target.id)){const d=(toM($('fde').value)-toM($('fdi').value))/60;if(d>0)$('fh').value=d}};
  upd();
  if(t&&!canEditT(t))f.querySelectorAll('input,select').forEach(x=>x.disabled=true);
@@ -1053,7 +1236,10 @@ function edit(id,isNew){
      o.sl=o.sl.filter(x=>x.d<=d||x.d<TODAY);o.sl.push({d,s:a,e:b});o.feito={d,s:a,e:b};o.done=d;
      const lg=st.logs.find(l=>l.tid===o.id&&l.feito);const h=(b-a)/60;
      if(lg)Object.assign(lg,{d,h,tipo:o.tipo,p:o.p});else st.logs.push({id:uid('l'),p:o.p,d,h,tipo:o.tipo,tid:o.id,desc:'Atividade concluída',feito:1});}}
-   if(!t)st.tasks.push(o);toast(o.st==='ok'&&o.feito?`Atividade registrada: ${br(o.feito.d)} ${hm(o.feito.s)}–${hm(o.feito.e)} · ${h1((o.feito.e-o.feito.s)/60)} h`:t?'Tarefa atualizada':'Tarefa criada · use “Planejar” para reservar horário')
+   if(!t)st.tasks.push(o);
+   const q=$('fq').value;if(o.st!=='ok'&&(q==='hoje'||q==='prazo')){save();$('dlg').close();render();return fitDlg(o,q)}
+   if(o.st!=='ok'&&q==='manual')o.sl=o.sl.filter(b=>!futB(b));
+   toast(o.st==='ok'&&o.feito?`Atividade registrada: ${br(o.feito.d)} ${hm(o.feito.s)}–${hm(o.feito.e)} · ${h1((o.feito.e-o.feito.s)/60)} h`:t?'Tarefa atualizada':'Tarefa criada sem horário reservado')
    if(o.st==='ok'&&was!=='ok'){save();$('dlg').close();render();return concluded(o)}}
   save();$('dlg').close();render()};
  $('dlg').showModal();
@@ -1118,10 +1304,12 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-rk]')){st.rep.kind=x.dataset.rk;st.rep.tipo=null;save();render()}
  else if(x=g('[data-ty]')){st.rep.tipo=st.rep.tipo===x.dataset.ty?null:x.dataset.ty;if(st.tab!=='relatorio'){st.tab='relatorio';st.rep.kind='horas'}render()}
  else if(x=g('[data-rm]')){st.rep.mode=x.dataset.rm;save();render()}
+ else if(x=g('[data-evo]'))evoForm(x.dataset.evo);
+ else if(x=g('[data-fit]')){const t=tk(x.dataset.fit);if(t){if(!canEditT(t))toast('Só a pessoa ou um administrador encaixa esta tarefa');else fitDlg(t,'hoje')}}
  else if(x=g('[data-drill]')){st.rep.mode='pessoa';st.rep.who=x.dataset.drill;save();render();scrollTo(0,0)}
  else if(x=g('[data-pdf]'))exportPdf(x);
  else if(x=g('[data-xlsx]'))exportXlsx(x);
- else if(x=g('[data-copy]')){const t=st.rep.kind==='horas'?hText():repText();navigator.clipboard?.writeText(t).then(()=>toast('Resumo copiado. Cole no WhatsApp ou no e-mail.'),()=>toast('Não foi possível copiar aqui'))||toast('Não foi possível copiar aqui')}
+ else if(x=g('[data-copy]')){const t=st.rep.kind==='horas'?hText():st.rep.kind==='evo'?evoText():repText();navigator.clipboard?.writeText(t).then(()=>toast('Resumo copiado. Cole no WhatsApp ou no e-mail.'),()=>toast('Não foi possível copiar aqui'))||toast('Não foi possível copiar aqui')}
  else if(x=g('[data-newgrp]'))newGroup();
  else if(sugAct(e)){}
  else if(x=g('[data-newabs]'))absForm();

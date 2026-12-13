@@ -63,7 +63,13 @@ function resumoDoDia() {
     enviar(toks[p], &#x27;Bom dia, &#x27; + primeiro(eq.nomes[p]) + &#x27; · seu dia&#x27;, b.join(&#x27;\n&#x27;), &#x27;dia-&#x27; + hoje);
   });
   if (eq.coord &amp;&amp; toks[eq.coord]) {
-    const body = Object.keys(eq.nomes).map(p =&gt; primeiro(eq.nomes[p]) + &#x27;: &#x27; + linhas[p]).join(&#x27;\n&#x27;);
+    const sits = tarefas.filter(t =&gt; eq.nomes[t.p]).map(t =&gt; ({ t: t, k: situacao(t, hoje) }));
+    const risco = sits.filter(x =&gt; x.k === &#x27;risco&#x27;), parada = sits.filter(x =&gt; x.k === &#x27;parada&#x27;);
+    const item = x =&gt; x.t.t + &#x27; (&#x27; + primeiro(eq.nomes[x.t.p]) + &#x27;, &#x27; + (x.t.pct || 0) + &#x27;%)&#x27;;
+    const extra = [];
+    if (risco.length) extra.push(&#x27;⚠️ Em risco: &#x27; + risco.slice(0, 3).map(item).join(&#x27;; &#x27;) + (risco.length &gt; 3 ? &#x27; (+&#x27; + (risco.length - 3) + &#x27;)&#x27; : &#x27;&#x27;));
+    if (parada.length) extra.push(&#x27;⏸ Paradas: &#x27; + parada.slice(0, 3).map(item).join(&#x27;; &#x27;) + (parada.length &gt; 3 ? &#x27; (+&#x27; + (parada.length - 3) + &#x27;)&#x27; : &#x27;&#x27;));
+    const body = Object.keys(eq.nomes).map(p =&gt; primeiro(eq.nomes[p]) + &#x27;: &#x27; + linhas[p]).concat(extra.length ? [&#x27;&#x27;].concat(extra) : []).join(&#x27;\n&#x27;);
     enviar(toks[eq.coord], &#x27;Agenda do time · &#x27; + Utilities.formatDate(new Date(), TZ, &#x27;dd/MM&#x27;), body, &#x27;time-&#x27; + hoje);
   }
 }
@@ -153,6 +159,28 @@ function enviar(toks, title, body, tag) {
     if (c === 404 || /UNREGISTERED|registration-token-not-registered/.test(txt)) fsDel(&#x27;grupos&#x27;, tk.id); // celular desativado: limpa
     else if (c !== 200) console.log(&#x27;Falha ao enviar (&#x27; + c + &#x27;): &#x27; + txt);
   });
+}
+
+// Exemplo de aviso de ação atrasada (para conferir como a notificação aparece)
+function testeAtraso() {
+  const toks = fsList(&#x27;grupos&#x27;).filter(x =&gt; x.tok);
+  enviar(toks, &#x27;🔴 Ação atrasada&#x27;, &#x27;Oficialização de hora extra, mudanças de turno: o prazo era 11/12. Toque para abrir a agenda.&#x27;, &#x27;atraso&#x27;);
+  console.log(&#x27;Aviso de atraso enviado para &#x27; + toks.length + &#x27; celular(es).&#x27;);
+}
+
+// ---------- situação da atividade (mesma regra do app)
+function dia(s) { const a = String(s).split(&#x27;-&#x27;).map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+function difDias(a, b) { return Math.round((dia(b) - dia(a)) / 864e5); }
+function diasUteis(a, b) { let n = 0; const d = dia(a), f = dia(b); while (d &lt; f) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w &gt;= 1 &amp;&amp; w &lt;= 5) n++; } return n; }
+function situacao(t, hoje) {
+  if (t.st === &#x27;ok&#x27;) return &#x27;ok&#x27;;
+  if (t.due &amp;&amp; t.due &lt; hoje) return &#x27;atrasada&#x27;;
+  const evo = t.evo || [], le = evo.length ? evo[evo.length - 1] : null, ref = le ? le.d : t.start;
+  const comecou = t.st === &#x27;ea&#x27; || (t.pct || 0) &gt; 0 || !!le;
+  if (comecou &amp;&amp; ref &amp;&amp; ref &lt; hoje &amp;&amp; diasUteis(ref, hoje) &gt; 3) return &#x27;parada&#x27;;
+  const s0 = t.start || (evo[0] &amp;&amp; evo[0].d);
+  if (t.due &amp;&amp; s0 &amp;&amp; s0 &lt; hoje &amp;&amp; t.due &gt; s0) { const ex = Math.min(1, difDias(s0, hoje) / difDias(s0, t.due)); if (ex &gt; 0.25 &amp;&amp; (t.pct || 0) + 15 &lt; ex * 100) return &#x27;risco&#x27;; }
+  return &#x27;ritmo&#x27;;
 }
 </textarea>
 <h2>2) Manifesto → cole em <b>appsscript.json</b></h2><button data-c="mf">📋 Copiar manifesto</button><textarea id="mf" readonly>{
