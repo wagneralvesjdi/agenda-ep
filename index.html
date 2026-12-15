@@ -191,6 +191,10 @@ ul.acl{list-style:none;padding:0;margin:0}
 .ecx{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
 
 :root{--c-x:light-dark(#717887,#8f98ad)}
+
+.it.lg{border-left:4px solid var(--c-mel);background:light-dark(#eef8f0,#12302a)}
+.ntb{font:inherit;font-size:12.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--soft);background:var(--card);color:var(--ink);cursor:pointer}
+.ntl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:8px 10px;border:1px dashed var(--soft);border-radius:8px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -351,8 +355,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.27',APP_DATE='11/12/2026';
-const CHANGES=[['1.27',['Atualização automática: quando sai uma versão nova, o app se atualiza sozinho (espera você terminar o que estiver editando)']],['1.26.1',['Depois de atualizar, o app não abre mais a janela de novidades (elas continuam no rodapé, em “Versão · novidades”)']],['1.26',['Tipo de atividade: escolha “+ Outro tipo” e digite um novo; ele passa a aparecer na lista de todo o time e nos relatórios']],['1.25',['Nova tarefa é encaixada sozinha nos horários livres do dia, em pedaços de 30 min ou mais, com prévia antes de confirmar','Se não couber: continuar nos próximos dias, mudar o prazo ou empurrar tarefa de menor prioridade','“📈 Evolução”: registre % concluído, horas gastas, comentário e impedimento; o que falta é re-encaixado sozinho','Etiquetas “Em risco” e “Parada” (3 dias úteis sem registro) e painel “Minhas atividades em andamento” na aba Hoje','Relatório “Evolução das atividades” com gráfico real × ritmo ideal, em PDF e Excel','Coordenador recebe às 7h as atividades em risco e paradas']],['1.24.1',['Exportar Excel corrigido no celular: o arquivo é baixado direto (o gerador agora vem junto com o app)']],['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.28',APP_DATE='11/12/2026';
+const CHANGES=[['1.28',['Apontar horas com data, início e término: vale para dias anteriores e o horário aparece na agenda','Horas apontadas antes sem horário aparecem no dia, com botão “definir horário”','Toque num apontamento da agenda para editar ou excluir','Evolução da atividade pode ser registrada com data anterior']],['1.27',['Atualização automática: quando sai uma versão nova, o app se atualiza sozinho (espera você terminar o que estiver editando)']],['1.26.1',['Depois de atualizar, o app não abre mais a janela de novidades (elas continuam no rodapé, em “Versão · novidades”)']],['1.26',['Tipo de atividade: escolha “+ Outro tipo” e digite um novo; ele passa a aparecer na lista de todo o time e nos relatórios']],['1.25',['Nova tarefa é encaixada sozinha nos horários livres do dia, em pedaços de 30 min ou mais, com prévia antes de confirmar','Se não couber: continuar nos próximos dias, mudar o prazo ou empurrar tarefa de menor prioridade','“📈 Evolução”: registre % concluído, horas gastas, comentário e impedimento; o que falta é re-encaixado sozinho','Etiquetas “Em risco” e “Parada” (3 dias úteis sem registro) e painel “Minhas atividades em andamento” na aba Hoje','Relatório “Evolução das atividades” com gráfico real × ritmo ideal, em PDF e Excel','Coordenador recebe às 7h as atividades em risco e paradas']],['1.24.1',['Exportar Excel corrigido no celular: o arquivo é baixado direto (o gerador agora vem junto com o app)']],['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -374,7 +378,9 @@ const toast=m=>{const t=$('toast'),d=$('dlg');if(d&&d.open){if(t.parentNode!==d)
 const absOf=(p,d)=>st.abs.find(a=>a.p===p&&d>=a.from&&d<=a.to);
 const tk=id=>st.tasks.find(t=>t.id===id);
 const itemsOf=(p,d)=>[...st.ev.filter(e=>e.d===d&&e.who.includes(p)).map(e=>({...e,k:'ev'})),
- ...st.tasks.filter(t=>t.p===p).flatMap(t=>t.sl.filter(b=>b.d===d).map(b=>({...b,k:'tk',t:t.t,task:t})))].sort((a,b)=>a.s-b.s);
+ ...st.tasks.filter(t=>t.p===p).flatMap(t=>t.sl.filter(b=>b.d===d).map(b=>({...b,k:'tk',t:t.t,task:t}))),
+ ...(st.logs||[]).filter(l=>l.p===p&&l.d===d&&l.s!=null&&l.e>l.s).map(l=>({id:l.id,s:l.s,e:l.e,k:'lg',t:l.tid?(tk(l.tid)?.t||l.desc||'Ação'):(l.desc||tp(l.tipo)[1]),log:l}))].sort((a,b)=>a.s-b.s);
+const noTime=(p,d)=>(st.logs||[]).filter(l=>l.p===p&&l.d===d&&l.s==null&&!l.evo&&!l.feito);
 const prevWork=d=>{do{d=add(d,-1)}while(!work(d));return d};
 const nextWork=d=>{do{d=add(d,1)}while(!work(d));return d};
 
@@ -383,7 +389,7 @@ function conflicts(p){
  const C=(sev,key,title,text,acts,tid,eid,aid)=>{if(!st.ign.includes(key))out.push({sev,key,title,text,acts,tid,eid,aid,p,blk:aid&&typeof aid==='object'?aid:null})};
  const axm={};
  for(let i=0,d=TODAY;i<28;i++,d=add(d,1)){
-  const it=itemsOf(p,d),cap=capOf(p,d),sl=slotsOf(p,d),jd=jornada(p,d),abd=absOf(p,d);let tot=0;
+  const it=itemsOf(p,d).filter(x=>x.k!=='lg'),cap=capOf(p,d),sl=slotsOf(p,d),jd=jornada(p,d),abd=absOf(p,d);let tot=0;
   for(const x of it){const xid=x.id||x.task.id;
    if(abd){if(x.k==='ev')(axm[abd.id]=axm[abd.id]||{a:abd,n:0}).n++;continue}
    if(sl.some(([a,b])=>x.s>=a&&x.e<=b))continue;
@@ -627,6 +633,7 @@ function evoForm(id){const t=tk(id);if(!t)return;const f=$('frm'),d=$('dlg');if(
  const logged=sumH(st.logs.filter(l=>l.tid===t.id&&!l.evo&&(!le||l.d>=le.d)));
  const gast=Math.max(0,Math.round((past-logged)*2)/2),pc0=t.pct||0;
  f.innerHTML=`<h2>📈 Registrar evolução</h2><p class="meta">${chip(t.pr)}${esc(t.t)} · ${esc(pp(t.p).n)}${t.due?` · prazo ${br(t.due)}`:''}</p>
+ <label class="f" for="vd">Data do registro<input id="vd" type="date" value="${TODAY}" max="${TODAY}"></label>
  <label class="f" for="vp">Quanto já está concluído: <b id="vpo">${pc0}%</b><input id="vp" type="range" min="0" max="100" step="10" value="${pc0}"></label>
  <div class="g2"><label class="f" for="vh">Horas gastas desde o último registro<input id="vh" type="number" min="0" step="0.5" value="${gast}"></label>
  <label class="f" for="vf">Horas que ainda faltam<input id="vf" type="number" min="0" step="0.5" value="${Math.max(0,Math.round((t.h-gast)*2)/2)}"></label></div>
@@ -641,10 +648,11 @@ function evoForm(id){const t=tk(id);if(!t)return;const f=$('frm'),d=$('dlg');if(
  f.onchange=null;f.onclick=e=>{if(e.target.closest('[data-x]'))d.close()};
  f.onsubmit=e=>{e.preventDefault();const pct=Number($('vp').value),h=Math.max(0,Number($('vh').value)||0),falta=Math.max(0,Number($('vf').value)||0),c=$('vc').value.trim(),imp=$('vi').value.trim();
   if(pct<pc0&&!confirm('A porcentagem ficou menor que a anterior. Salvar assim mesmo?'))return;
-  const v={id:uid('v'),d:TODAY,m:st.now,pct,h,c,imp,by:st.me};t.evo=[...(t.evo||[]),v];t.pct=pct;
-  if(h>0)st.logs.push({id:uid('l'),p:t.p,d:TODAY,h,tipo:t.tipo,tid:t.id,desc:c?'Evolução: '+c:'Evolução registrada',evo:v.id});
-  if(pct>=100){t.st='ok';t.done=TODAY;t.sl=t.sl.filter(b=>!futB(b));save();d.close();render();toast('Atividade concluída · 100%');return concluded(t)}
-  t.st='ea';t.h=falta;let msg=`Evolução salva: ${pct}%`;
+  const dd=$('vd').value||TODAY;if(dd>TODAY){toast('A data do registro não pode ser no futuro');return}
+  const v={id:uid('v'),d:dd,m:dd===TODAY?st.now:1080,pct,h,c,imp,by:st.me};t.evo=[...(t.evo||[]),v].sort((a,b)=>a.d.localeCompare(b.d)||(a.m||0)-(b.m||0));const lv=t.evo[t.evo.length-1];t.pct=lv.pct;
+  if(h>0)st.logs.push({id:uid('l'),p:t.p,d:dd,h,tipo:t.tipo,tid:t.id,desc:c?'Evolução: '+c:'Evolução registrada',evo:v.id});
+  if(t.pct>=100){t.st='ok';t.done=lv.d;t.sl=t.sl.filter(b=>!futB(b));save();d.close();render();toast('Atividade concluída · 100%');return concluded(t)}
+  t.st='ea';t.h=falta;let msg=`Evolução salva: ${pct}%${dd!==TODAY?' em '+br(dd):''}`;
   if(falta>0){const left=autoFit(t),L=t.sl.filter(futB);msg+=L.length?` · ${h1(falta-left/60)} h encaixadas, a partir de ${L[0].d===TODAY?'hoje':br(L[0].d)} ${hm(L[0].s)}`:'';if(left>0)msg+=` · ${h1(left/60)} h não couberam até o prazo`}
   else t.sl=t.sl.filter(b=>!futB(b));
   save();d.close();render();toast(msg)};
@@ -674,8 +682,8 @@ function vHoje(){
  <div class="cols">
   <section class="panel"><h2>Hoje, ${esc(pp(me).n.split(' ')[0])}</h2>
    ${ab?`<div class="abs">${esc(ab.t)} até ${br(ab.to)}</div>`:''}
-   ${it.length?`<ul class="tl">${it.map(i=>`<li><div class="tm">${hm(i.s)}<small>${hm(i.e)}</small></div><button class="it ${i.k==='tk'?'task':''} ${i.task&&i.task.pr===1?'p1':''} ${ovl.has(i)?'clash':''}" ${i.task?`data-ed="${i.task.id}"`:`data-ev="${i.id}"`}>
-    <span class="t">${i.task?chip(i.task.pr):''}${esc(i.t)}</span><span class="meta">${i.k==='ev'?`<span class="chip out">Compromisso</span>${i.who.length>1?esc(i.who.length+' participantes'):''}`:'Bloco reservado para a tarefa'}${ovl.has(i)?' · <b style="color:var(--amber)">choque de horário</b>':''}</span></button></li>`).join('')}</ul>`:'<p class="empty">Nada marcado para hoje.</p>'}
+   ${it.length?`<ul class="tl">${it.map(i=>`<li><div class="tm">${hm(i.s)}<small>${hm(i.e)}</small></div><button class="it ${i.k==='tk'?'task':i.k==='lg'?'lg':''} ${i.task&&i.task.pr===1?'p1':''} ${ovl.has(i)?'clash':''}" ${i.task?`data-ed="${i.task.id}"`:i.k==='lg'?`data-lgid="${i.id}"`:`data-ev="${i.id}"`}>
+    <span class="t">${i.task?chip(i.task.pr):''}${esc(i.t)}</span><span class="meta">${i.k==='ev'?`<span class="chip out">Compromisso</span>${i.who.length>1?esc(i.who.length+' participantes'):''}`:i.k==='lg'?lgMeta(i.log):'Bloco reservado para a tarefa'}${ovl.has(i)?' · <b style="color:var(--amber)">choque de horário</b>':''}</span></button></li>`).join('')}</ul>`:'<p class="empty">Nada marcado para hoje.</p>'}${ntLine(me,TODAY)}
   </section>
   <section class="panel"><h2>Resumo da semana</h2>
    <div class="meta" style="margin-bottom:4px"><span class="chip out">Compromissos</span> reuniões &nbsp;<span class="chip" style="background:var(--green);color:#fff">Tarefas</span> horas reservadas · dia de 8 h</div>
@@ -699,11 +707,11 @@ function vAgenda(){
   <button class="b" data-new="1">+ Novo</button></div>
   ${days.map(day=>`<section class="day"><h3><span>${longd(day)}</span>${day===TODAY?'<span class="chip cfc">hoje</span>':''}</h3>
    ${who.map(p=>{const it=itemsOf(p,day),ab=absOf(p,day);const dues=st.tasks.filter(t=>t.p===p&&t.due===day&&t.st!=='ok');
-    if(!it.length&&!ab&&!dues.length)return who.length>1?'':'<p class="empty">Livre.</p>';
+    if(!it.length&&!ab&&!dues.length&&!noTime(p,day).length)return who.length>1?'':'<p class="empty">Livre.</p>';
     return `${who.length>1?`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 2px">${avat(p,24)}<b>${esc(pp(p).n)}</b></div>`:''}
     ${ab?`<div class="abs">${esc(ab.t)}</div>`:''}
     ${dues.map(t=>`<div class="abs" style="background:var(--card)">Prazo: ${chip(t.pr)}${esc(t.t)}</div>`).join('')}
-    <ul class="tl">${it.map(i=>`<li><div class="tm">${hm(i.s)}<small>${hm(i.e)}</small></div><button class="it ${i.k==='tk'?'task':''} ${i.task&&i.task.pr===1?'p1':''}" ${i.task?`data-ed="${i.task.id}"`:`data-ev="${i.id}"`}><span class="t">${i.task?chip(i.task.pr):''}${esc(i.t)}</span>${i.k==='ev'?`<span class="meta"><span class="chip out">Compromisso</span>${i.who.length>1?esc(i.who.length+' participantes'):''}</span>`:''}</button></li>`).join('')}</ul>`}).join('')||'<p class="empty">Ninguém com compromissos.</p>'}
+    <ul class="tl">${it.map(i=>`<li><div class="tm">${hm(i.s)}<small>${hm(i.e)}</small></div><button class="it ${i.k==='tk'?'task':i.k==='lg'?'lg':''} ${i.task&&i.task.pr===1?'p1':''}" ${i.task?`data-ed="${i.task.id}"`:i.k==='lg'?`data-lgid="${i.id}"`:`data-ev="${i.id}"`}><span class="t">${i.task?chip(i.task.pr):''}${esc(i.t)}</span>${i.k==='ev'?`<span class="meta"><span class="chip out">Compromisso</span>${i.who.length>1?esc(i.who.length+' participantes'):''}</span>`:i.k==='lg'?`<span class="meta">${lgMeta(i.log)}</span>`:''}</button></li>`).join('')}</ul>${ntLine(p,day)}`}).join('')||'<p class="empty">Ninguém com compromissos.</p>'}
   </section>`).join('')}`;
 }
 
@@ -1054,22 +1062,37 @@ function vHoras(){const S=hStats(),{tot,by,sel,acts,mat}=S;const HC=horasCharts(
  <section class="panel"><h2>Horas por ação${sel?` · ${esc(selT[1])}`:''}</h2>
   ${acts.length?`<ul class="dl">${acts.slice(0,14).map(a=>`<li><span><span class="chip" style="background:${TC(a.tipo)};color:${TINK(a.tipo)}">${esc(tp(a.tipo)[2])}</span>${esc(a.t)}<br><span class="meta">${[...a.ps].map(p=>esc(pp(p).n.split(' ')[0])).join(', ')}${a.tid?'':a.ev?' · compromisso':' · sem ação vinculada'}</span></span><b class="num">${fH(a.h)}</b></li>`).join('')}</ul>${acts.length>14?`<p class="meta">+ ${acts.length-14} itens com ${fH(sumH(acts.slice(14)))}</p>`:''}`:'<p class="empty">Nada apontado.</p>'}
  </section></div>${HC.trend}`}
-function logForm(tid){if($('dlg').open)$('dlg').close();
- const t=tid&&tk(tid),me=t?t.p:st.me,f=$('frm');const opts=st.tasks.filter(x=>x.p===me&&(x.st!=='ok'||x.id===tid));
- f.innerHTML=`<h2>Apontar horas</h2><p class="meta">${esc(pp(me).n)}</p>
- <div class="g2"><label class="f" for="lg-d">Data<input id="lg-d" type="date" value="${TODAY}"></label><label class="f" for="lg-h">Horas<input id="lg-h" type="number" min="0.5" step="0.5" value="1"></label></div>
- <label class="f" for="lg-a">Ação<select id="lg-a"><option value="">Nenhuma (atendimento avulso)</option>${opts.map(x=>`<option value="${x.id}" ${x.id===tid?'selected':''}>${esc(x.t)}</option>`).join('')}</select></label>
- <label class="f" for="lg-t">Tipo de atividade${tipoSel('lg-t',t?t.tipo:'fab')}</label>
- <label class="f" for="lg-o">O que foi feito<input id="lg-o" placeholder="Ex.: Ajuste de tocha na WR041"></label>
- <div class="ft"><button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">Apontar</button></div>`;
- f.onclick=e=>{if(e.target.closest('[data-x]'))$('dlg').close()};
- f.onchange=e=>{if(e.target.id==='lg-a'&&e.target.value)$('lg-t').value=tk(e.target.value)?.tipo||'proj'};
- f.onsubmit=e=>{e.preventDefault();const h=Number($('lg-h').value);if(!(h>0)){toast('Informe as horas');return}
+function lgMeta(l){return `<span class="chip" style="background:${TC(l.tipo)};color:${TINK(l.tipo)}">⏱ Apontado · ${esc(tp(l.tipo)[2])}</span>${l.tid&&l.desc&&l.desc!=='Atendimento avulso'?' '+esc(l.desc):''}`}
+function ntLine(p,d){const L=noTime(p,d);if(!L.length)return'';return `<div class="ntl"><span>⏱ <b>${h1(sumH(L))} h</b> sem horário:</span>${L.map(l=>{const n=l.tid?(tk(l.tid)?.t||l.desc):(l.desc||tp(l.tipo)[1]);return `<button class="ntb" data-lgid="${l.id}" title="Definir horário: ${esc(n)}">${esc(n.length>26?n.slice(0,25)+'…':n)} · ${h1(l.h)} h</button>`}).join('')}<span class="meta">toque para definir o horário</span></div>`}
+function logForm(tid,lid){if($('dlg').open)$('dlg').close();
+ const L=lid?st.logs.find(x=>x.id===lid):null;if(lid&&!L)return;
+ const t0=L?(L.tid&&tk(L.tid)):(tid&&tk(tid)),me=L?L.p:t0?t0.p:st.me,f=$('frm');
+ if(L&&!(ADM()||L.p===st.me)){toast('Só a pessoa ou um administrador altera este apontamento');return}
+ const opts=st.tasks.filter(x=>x.p===me&&(x.st!=='ok'||x.id===(L?L.tid:tid)));
+ const dfS=L&&L.s!=null?L.s:Math.max(360,Math.floor((st.now-60)/30)*30),dfE=L&&L.e!=null?L.e:(L?Math.min(1320,dfS+Math.round(L.h*2)*30):Math.max(390,Math.floor(st.now/30)*30));
+ f.innerHTML=`<h2>${L?'Editar apontamento':'Apontar horas'}</h2><p class="meta">${esc(pp(me).n)} · pode ser de dias anteriores: o horário entra na agenda e as horas no relatório</p>
+ <label class="f" for="lg-d">Data<input id="lg-d" type="date" value="${L?L.d:TODAY}" max="${TODAY}"></label>
+ <div class="g2"><label class="f" for="lg-s">Início${tSel('lg-s',hm(dfS),'Início')}</label><label class="f" for="lg-e">Término${tSel('lg-e',hm(Math.max(dfE,dfS+30)),'Término')}</label></div>
+ <p class="meta" id="lg-hh"></p>
+ <label class="f" for="lg-a">Ação<select id="lg-a"><option value="">Nenhuma (atendimento avulso)</option>${opts.map(x=>`<option value="${x.id}" ${x.id===(L?L.tid:tid)?'selected':''}>${esc(x.t)}</option>`).join('')}</select></label>
+ <label class="f" for="lg-t">Tipo de atividade${tipoSel('lg-t',L?L.tipo:t0?t0.tipo:'fab')}</label>
+ <label class="f" for="lg-o">O que foi feito<input id="lg-o" placeholder="Ex.: Ajuste de tocha na WR041" value="${esc(L&&L.desc&&L.desc!=='Atendimento avulso'?L.desc:'')}"></label>
+ <div class="ft">${L?'<button type="button" class="b" data-lgdel="1" style="color:var(--red)">Excluir</button>':''}<button type="button" class="b" data-x="1">Cancelar</button><button class="b pri" type="submit">${L?'Salvar':'Apontar'}</button></div>`;
+ const hh=()=>{const m=toM($('lg-e').value)-toM($('lg-s').value);$('lg-hh').innerHTML=m>0?`Total: <b>${h1(m/60)} h</b>`:'<b style="color:var(--red)">O término precisa ser depois do início</b>'};hh();
+ const undo=()=>{if(!L)return;const x=L.tid&&tk(L.tid);if(x&&x.st!=='ok')x.h=Math.round((x.h+L.h)*2)/2};
+ f.onclick=e=>{if(e.target.closest('[data-x]'))$('dlg').close();
+  if(e.target.closest('[data-lgdel]')&&confirm('Excluir este apontamento? As horas saem do relatório.')){undo();st.logs=st.logs.filter(x=>x!==L);save();$('dlg').close();render();toast('Apontamento excluído')}};
+ f.onchange=e=>{if(e.target.id==='lg-a'&&e.target.value)$('lg-t').value=tk(e.target.value)?.tipo||'proj';if(['lg-s','lg-e'].includes(e.target.id))hh()};
+ f.onsubmit=e=>{e.preventDefault();const d=$('lg-d').value||TODAY,s=toM($('lg-s').value),en=toM($('lg-e').value),h=(en-s)/60;
+  if(!(h>0)){toast('O término precisa ser depois do início');return}if(d>TODAY){toast('Para datas futuras, crie uma tarefa ou compromisso');return}
   const ty=tipoVal('lg-t');if(!ty){toast('Digite o nome do novo tipo de atividade');return}
   const a=$('lg-a').value||null,desc=$('lg-o').value.trim()||(a?'':'Atendimento avulso');
-  st.logs.push({id:uid('l'),p:me,d:$('lg-d').value||TODAY,h,tipo:ty,tid:a,desc});
-  const x=a&&tk(a);if(x&&x.st!=='ok')x.h=Math.max(0,Math.round((x.h-h)*2)/2);
-  save();$('dlg').close();render();toast(`${fH(h)} apontadas em ${tp(ty)[1]}`)};
+  const clash=itemsOf(me,d).filter(i=>i.s<en&&i.e>s&&!(i.k==='lg'&&L&&i.id===L.id)&&!(i.task&&i.task.id===a));
+  if(clash.length&&!confirm(`Esse horário bate com: ${clash.map(i=>`“${i.t}” (${hm(i.s)}–${hm(i.e)})`).join(', ')}. Apontar mesmo assim?`))return;
+  undo();const o=L||{id:uid('l')};Object.assign(o,{p:me,d,s,e:en,h,tipo:ty,tid:a,desc});if(!L)st.logs.push(o);
+  const x=a&&tk(a);if(x){if(x.st!=='ok')x.h=Math.max(0,Math.round((x.h-h)*2)/2);
+   x.sl=x.sl.flatMap(b=>b.d!==d||b.e<=s||b.s>=en?[b]:[{d:b.d,s:b.s,e:s},{d:b.d,s:en,e:b.e}].filter(z=>z.e-z.s>=30))}
+  save();$('dlg').close();render();toast(`${fH(h)} apontadas em ${br(d)} ${hm(s)}–${hm(en)} · ${tp(ty)[1]}`)};
  $('dlg').showModal()}
 function hText(){const S=hStats();return[`Horas por atividade – ${S.sc.name}`,`${perLabel()}`,``,`Total: ${fH(S.tot)}`,...S.by.map(b=>`• ${b.l}: ${fH(b.h)} (${pc(b.h,S.tot)}%)`),
  ...(S.mat.length>1?['','Por colaborador:',...S.mat.map(m=>`• ${pp(m.p).n}: ${fH(m.tot)}${m.t.fab?` (fábrica ${fH(m.t.fab)})`:''}${m.t['8d']?` (8D ${fH(m.t['8d'])})`:''}`)]:[])].join('\n')}
@@ -1298,7 +1321,8 @@ function p1form(){
 
 document.addEventListener('click',e=>{
  const g=s=>e.target.closest(s);let x;
- if(x=g('[data-log]')){logForm(x.dataset.log||null)}
+ if(x=g('[data-lgid]')){logForm(null,x.dataset.lgid)}
+ else if(x=g('[data-log]')){logForm(x.dataset.log||null)}
  else if(x=g('[data-tab]')){st.tab=x.dataset.tab;if(st.tab!=='agenda'&&!['me','all'].includes(st.view))st.view='me';save();render();scrollTo(0,0)}
  else if(x=g('[data-go]')){st.tab=x.dataset.go;render()}
  else if(x=g('[data-ack]')){const a=st.alerts.find(a=>a.id===x.dataset.ack);a.acks[st.me]=st.now;save();render();toast(`Ciente registrado às ${hm(st.now)}`)}
