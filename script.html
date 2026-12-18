@@ -6,6 +6,7 @@ button{font-size:17px;padding:12px 18px;border-radius:10px;border:0;background:#
 <h2>1) Código → cole em <b>Código.gs</b></h2><button data-c="gs">📋 Copiar código</button><textarea id="gs" readonly>/**
  * Agenda EP – notificações no celular
  * Roda na conta Google do administrador (Google Apps Script), sem servidor e sem custo.
+ *  - lembretes: também avisa comentários novos nas tarefas (responsável, apoio e quem comentou)
  *  - resumoDoDia: dias úteis às 7h, pendências de cada pessoa + agenda do time para o coordenador e o(s) gerente(s)
  *  - lembretes: a cada 5 min, aviso ~15 min antes de cada reunião e alerta P1 novo
  * Primeiro uso: selecione "instalar" no menu de funções e clique em Executar (autorize quando pedir).
@@ -97,7 +98,7 @@ function lembretes() {
   }
   // P1 acionado desde a última verificação: avisa todo o time
   const last = Number(props.getProperty('lastP1') || Date.now());
-  const ativos = fsQuery('alertas', 'd', hoje).filter(a =&gt; !a.kind &amp;&amp; !a.fim);
+  const doDia = fsQuery('alertas', 'd', hoje), ativos = doDia.filter(a =&gt; !a.kind &amp;&amp; !a.fim);
   const novos = ativos.filter(a =&gt; Number(a.ts || 0) &gt; last);
   if (novos.length) {
     g = g || fsList('grupos'); const eq = equipe(g), toks = tokens(g);
@@ -108,6 +109,14 @@ function lembretes() {
     });
     props.setProperty('lastP1', String(Math.max.apply(null, novos.map(a =&gt; Number(a.ts || 0)))));
   }
+  // Comentário novo em tarefa: avisa o responsável, o apoio e quem já comentou
+  const lastCm = Number(props.getProperty('lastCm') || Date.now());
+  const cms = doDia.filter(a =&gt; a.kind === 'cm' &amp;&amp; Number(a.ts || 0) &gt; lastCm);
+  if (cms.length) {
+    g = g || fsList('grupos'); const eq = equipe(g), toks = tokens(g);
+    cms.forEach(c =&gt; (c.para || []).forEach(p =&gt; { if (toks[p] &amp;&amp; p !== c.by) enviar(toks[p], '💬 ' + primeiro(eq.nomes[c.by] || c.by) + ' em “' + c.t + '”', String(c.x || ''), 'cm-' + c.id); }));
+    props.setProperty('lastCm', String(Math.max.apply(null, cms.map(c =&gt; Number(c.ts || 0)))));
+  } else if (!props.getProperty('lastCm')) props.setProperty('lastCm', String(Date.now()));
   // P1 sem “Ciente” do responsável há 15 min: escala para coordenador e gerente(s)
   const atrasados = ativos.filter(a =&gt; a.ts &amp;&amp; Date.now() - Number(a.ts) &gt;= 15 * 6e4 &amp;&amp; !props.getProperty('esc:' + a.id));
   if (atrasados.length) {

@@ -195,6 +195,25 @@ ul.acl{list-style:none;padding:0;margin:0}
 .it.lg{border-left:4px solid var(--c-mel);background:light-dark(#eef8f0,#12302a)}
 .ntb{font:inherit;font-size:12.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--soft);background:var(--card);color:var(--ink);cursor:pointer}
 .ntl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:8px 10px;border:1px dashed var(--soft);border-radius:8px;font-size:13.5px}
+/* Quadro (Kanban), etiquetas, checklist, comentários */
+.lb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:10px;padding:0 8px;margin:0 4px 2px 0;border:1px solid var(--lb);background:color-mix(in srgb,var(--lb) 16%,transparent);white-space:nowrap}
+.lb::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lb)}
+.kbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.kbd{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.kcol{background:var(--card);border-radius:10px;padding:8px;min-height:120px;border:2px dashed transparent}
+.kcol.kover{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,var(--card))}
+.kcol h3{margin:2px 4px 8px;font-size:15px;display:flex;justify-content:space-between}
+.kc{position:relative;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--olk);border-radius:8px;padding:8px 8px 6px 30px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.kc .kh{position:absolute;left:0;top:0;bottom:0;width:26px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;color:var(--mut);font-size:18px;user-select:none}
+.kc.kdrag{opacity:.35}.kg{position:fixed;left:0;top:0;z-index:99;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3);transform-origin:0 0;opacity:.95}
+.kc .km{color:var(--mut);font-size:13px;margin-top:2px}.kc .kf{display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:6px}
+.kc .kf .av{margin-right:-4px;border:2px solid var(--bg)}
+details.dt{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:4px 0 10px}details.dt summary{cursor:pointer;font-weight:700;color:var(--hd);min-height:32px;display:flex;align-items:center}
+ul.ckl,ul.lkl{list-style:none;padding:0;margin:0 0 6px}ul.ckl li,ul.lkl li{display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid var(--line)}
+ul.ckl li input[type=checkbox]{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0;padding:0}ul.ckl li span{flex:1;text-align:left}ul.ckl li.ok span{text-decoration:line-through;color:var(--mut)}ul.lkl li a{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addr{display:flex;gap:6px;flex-wrap:wrap}.addr input{flex:1;min-width:140px}
+.cmx{border-left:3px solid var(--line);padding:4px 8px;margin:6px 0}.cmx .meta{font-size:12px}
+.xbtn{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px;min-width:32px;min-height:32px}
 </style>
 </head>
 <body>
@@ -359,8 +378,8 @@ function seed(){
   alerts:[{id:'a1',tid:'t11',by:'MS',at:toM('08:05'),mins:10,why:'Parada de linha',acks:{VS:toM('08:07'),WS:toM('08:09'),FR:toM('08:11')},esc:false}],
   ign:[],now:toM('08:15'),groups:GRP0.map(g=>({...g,m:[...g.m]})),rep:{kind:'acoes',mode:'grupo',who:'WA',grp:'g1',per:'tudo',from:'2026-12-01',to:'2026-12-31',tipo:null}};
 }
-const APP_VER='1.30',APP_DATE='11/12/2026';
-const CHANGES=[['1.30',['Nova função Gerente no cadastro da equipe: recebe a agenda do time às 7h e o P1 escalado, é administrador e não entra na carga da equipe']],['1.29.1',['Resumo da semana passa a somar as horas apontadas (barra laranja), além de compromissos e tarefas']],['1.29',['Apontar horas só com o total: o app encaixa sozinho nos horários livres do dia, dentro do expediente']],['1.28',['Apontar horas com data, início e término: vale para dias anteriores e o horário aparece na agenda','Horas apontadas antes sem horário aparecem no dia, com botão “definir horário”','Toque num apontamento da agenda para editar ou excluir','Evolução da atividade pode ser registrada com data anterior']],['1.27',['Atualização automática: quando sai uma versão nova, o app se atualiza sozinho (espera você terminar o que estiver editando)']],['1.26.1',['Depois de atualizar, o app não abre mais a janela de novidades (elas continuam no rodapé, em “Versão · novidades”)']],['1.26',['Tipo de atividade: escolha “+ Outro tipo” e digite um novo; ele passa a aparecer na lista de todo o time e nos relatórios']],['1.25',['Nova tarefa é encaixada sozinha nos horários livres do dia, em pedaços de 30 min ou mais, com prévia antes de confirmar','Se não couber: continuar nos próximos dias, mudar o prazo ou empurrar tarefa de menor prioridade','“📈 Evolução”: registre % concluído, horas gastas, comentário e impedimento; o que falta é re-encaixado sozinho','Etiquetas “Em risco” e “Parada” (3 dias úteis sem registro) e painel “Minhas atividades em andamento” na aba Hoje','Relatório “Evolução das atividades” com gráfico real × ritmo ideal, em PDF e Excel','Coordenador recebe às 7h as atividades em risco e paradas']],['1.24.1',['Exportar Excel corrigido no celular: o arquivo é baixado direto (o gerador agora vem junto com o app)']],['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
+const APP_VER='1.31',APP_DATE='11/12/2026';
+const CHANGES=[['1.31',['Nova aba Quadro (Kanban): arraste os cartões entre colunas por status, prioridade, responsável ou projeto','Checklist na tarefa: marcar os itens atualiza o % de evolução','Comentários na tarefa, com aviso para o responsável e o apoio','Etiquetas coloridas, links e pessoas de apoio na tarefa','Modelos de tarefa: salve uma tarefa como modelo e reutilize com checklist pronto']],['1.30',['Nova função Gerente no cadastro da equipe: recebe a agenda do time às 7h e o P1 escalado, é administrador e não entra na carga da equipe']],['1.29.1',['Resumo da semana passa a somar as horas apontadas (barra laranja), além de compromissos e tarefas']],['1.29',['Apontar horas só com o total: o app encaixa sozinho nos horários livres do dia, dentro do expediente']],['1.28',['Apontar horas com data, início e término: vale para dias anteriores e o horário aparece na agenda','Horas apontadas antes sem horário aparecem no dia, com botão “definir horário”','Toque num apontamento da agenda para editar ou excluir','Evolução da atividade pode ser registrada com data anterior']],['1.27',['Atualização automática: quando sai uma versão nova, o app se atualiza sozinho (espera você terminar o que estiver editando)']],['1.26.1',['Depois de atualizar, o app não abre mais a janela de novidades (elas continuam no rodapé, em “Versão · novidades”)']],['1.26',['Tipo de atividade: escolha “+ Outro tipo” e digite um novo; ele passa a aparecer na lista de todo o time e nos relatórios']],['1.25',['Nova tarefa é encaixada sozinha nos horários livres do dia, em pedaços de 30 min ou mais, com prévia antes de confirmar','Se não couber: continuar nos próximos dias, mudar o prazo ou empurrar tarefa de menor prioridade','“📈 Evolução”: registre % concluído, horas gastas, comentário e impedimento; o que falta é re-encaixado sozinho','Etiquetas “Em risco” e “Parada” (3 dias úteis sem registro) e painel “Minhas atividades em andamento” na aba Hoje','Relatório “Evolução das atividades” com gráfico real × ritmo ideal, em PDF e Excel','Coordenador recebe às 7h as atividades em risco e paradas']],['1.24.1',['Exportar Excel corrigido no celular: o arquivo é baixado direto (o gerador agora vem junto com o app)']],['1.24',['Gráficos dos relatórios interativos: toque ou passe o mouse para ver os números','Toque no nome da pessoa para abrir o relatório dela; toque numa cor para filtrar o tipo de atividade','Novos gráficos: evolução mensal das ações e evolução semanal das horas','Cores novas, mais fáceis de distinguir (inclusive para daltônicos); atrasadas aparecem hachuradas']],['1.23',['Relatórios também em Excel: resumo por colaborador e lista de ações; nas horas, por colaborador, por atividade, por ação e todos os lançamentos']],['1.22.3',['Tocar na notificação abre o app já mostrando a mensagem completa, com atalho para as pendências ou a agenda']],['1.22.2',['Rodapé sem o botão de versão repetido']],['1.22',['Notificações no celular: pendências do dia às 7h e aviso 15 min antes de cada reunião','Coordenador recebe também a agenda do time às 7h','Alerta P1 também chega como notificação']],['1.21',['Tarefa já concluída: informe data, início e término; ela ocupa esse horário na agenda e as horas entram no relatório']],['1.20',['Horários de compromisso escolhidos de 30 em 30 minutos','Regra de prioridade: compromisso vem antes da tarefa; urgência P1 vem antes do compromisso','No choque, o app pergunta: cancelar o compromisso ou reagendar a tarefa (também ao criar o compromisso)']],['1.19.2',['Avisos de erro aparecem na frente das janelas de edição (antes ficavam escondidos)','Iniciais de quem já está cadastrado agora podem ser editadas']],['1.19',['Cadastro completo da pessoa: e-mail e celular/WhatsApp','Com o e-mail no cadastro, o acesso ao app já fica liberado (e dá para marcar administrador)','Botão WhatsApp no cartão de cada pessoa e “Chamar responsável” no alerta P1']],['1.18',['Cadastro da equipe editável pelo administrador (Equipe → Cadastro da equipe): nome, função, cor, coordenador','Incluir pessoa nova e inativar quem saiu, mantendo o histórico']],['1.17.1',['Aviso só quando um alerta P1 é encerrado: todo o time recebe no app, com opção de avisar no WhatsApp','Tarefas normais concluídas não geram aviso']],['1.16',['Botão “Encerrar alerta” no P1: só tirar o alerta ou marcar como resolvido (conclui a tarefa)','Pode encerrar: quem acionou, o responsável ou um administrador']],['1.15',['Ao acionar P1, botão “Avisar no WhatsApp” com a mensagem de alerta pronta para o grupo do time','O mesmo botão fica no alerta P1 no topo do app']],['1.14',['Sugestão de tarefa: quem não é administrador sugere a tarefa e a pessoa aceita ou recusa (aba Hoje)','Só administradores colocam tarefa direto na agenda de outra pessoa','Tarefa de outra pessoa só é alterada ou excluída por ela ou por um administrador']],['1.13',['Tela de espera com “Avisar pelo WhatsApp” e “Copiar e-mail”: quem pede acesso manda o e-mail certo ao administrador']],['1.12',['Projeto da tarefa agora é digitado: cada projeto novo entra na lista de sugestões para todo o time']],['1.11',['Expediente do time e individual (entrada, almoço, saída, dias de trabalho) na aba Equipe','Alertas: sobrecarga pelo expediente real, compromisso fora do horário ou no almoço, compromisso durante ausência','Aviso de necessidade: tarefa que não cabe nas horas livres até o prazo, com sugestão de prazo em que cabe','Horas livres da semana de cada pessoa na aba Equipe']],['1.10',['Repetição de compromissos: diária, todo dia útil, semanal, quinzenal ou mensal','“Repetir até” se ajusta sozinho conforme o tipo de repetição']],['1.9',['Compromissos que se repetem: todo dia útil ou toda semana, até a data que você escolher','Horário do compromisso com os minutos visíveis no celular','Excluir de uma vez os próximos compromissos de uma série']],['1.8',['Banco de dados do time: o que um lança aparece no celular de todos','Login com e-mail e senha; o administrador libera quem entra (Equipe → Acessos)','Cadastro de férias e ausências na aba Equipe','Data e hora reais; funciona sem internet e sincroniza depois']],['1.7',['Botão “Atualizar” no topo: busca a versão mais nova sem perder seus dados','Aviso de novidades a cada versão','A partir de agora, as atualizações mantêm as tarefas, horas e compromissos que você lançou']],
  ['1.6',['Horas por tipo de atividade (atendimento de fábrica, 8D, projeto…)','Apontamento de horas na aba Hoje e em cada tarefa']],
  ['1.5',['Relatório de ações por colaborador e por grupo, com PDF e resumo para WhatsApp']]];
 const KEY=LIVE?'agendaEP.live':'agendaEP.v3';let st;
@@ -368,14 +387,14 @@ try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(LIVE){// dados reais: só as preferências ficam no aparelho; tarefas, compromissos etc. vêm do Firebase
  const pr=st||{};st={me:pr.me||'MS',tab:pr.tab||'hoje',view:'me',week:0,ign:pr.ign||[],rep:pr.rep||null,now:nowM(),ev:[],tasks:[],logs:[],abs:[],alerts:[],groups:GRP0.map(g=>({...g,m:[...g.m]})),members:[],exp:[],sug:[],team:[]}}
 else if(!st||!st.tasks)st=window.claude?.hot?.data?.tasks?window.claude.hot.data:seed();
-st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];st.sug=st.sug||[];st.team=st.team||[];st.tipos=st.tipos||[];applyTeam();applyTipos();
+st.groups=st.groups||GRP0.map(g=>({...g,m:[...g.m]}));st.logs=st.logs||[];st.exp=st.exp||[];st.sug=st.sug||[];st.team=st.team||[];st.tipos=st.tipos||[];st.mods=st.mods||[];applyTeam();applyTipos();
 if(!LIVE){const base=seed();// migração: completa campos novos sem apagar o que a pessoa lançou
  st.tasks.forEach(t=>{if(!t.tipo)t.tipo=(base.tasks.find(b=>b.id===t.id)||{}).tipo||'proj';if(!t.sl)t.sl=[]});
  st.ev.forEach(e=>{if(!e.tipo)e.tipo=(base.ev.find(b=>b.id===e.id)||{}).tipo||'reu'});
  st.alerts=st.alerts||[];st.ign=st.ign||[];st.abs=(st.abs||base.abs).map((a,i)=>a.id?a:{...a,id:'b'+(i+1)});if(st.now==null)st.now=base.now}
 st.rep=st.rep||{kind:'acoes',mode:'grupo',who:st.me,grp:'g1',per:'mes',from:TODAY.slice(0,8)+'01',to:TODAY,tipo:null};
 window.claude?.hot?.snapshot?.(()=>st);
-const prefs=()=>({me:st.me,tab:st.tab,ign:st.ign,rep:st.rep});
+const prefs=()=>({me:st.me,tab:st.tab,ign:st.ign,rep:st.rep,kb:st.kb});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(LIVE?prefs():st))}catch(e){};if(LIVE)Sync.push()};
 const $=id=>document.getElementById(id);
 const toast=m=>{const t=$('toast'),d=$('dlg');if(d&&d.open){if(t.parentNode!==d)d.appendChild(t)}else if(t.parentNode!==document.body)document.body.appendChild(t);t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)};
@@ -541,9 +560,9 @@ function alertClosed(al,t,ok){
  <div class="ft"><button class="b" type="submit">Fechar</button><a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}" style="text-decoration:none;display:inline-flex;align-items:center;background:#25D366;color:#fff;border-color:#25D366">Avisar no WhatsApp</a></div>`;
  f.onsubmit=e=>{e.preventDefault();$('dlg').close()};f.onclick=e=>{if(e.target.closest('a'))setTimeout(()=>$('dlg').close(),300)};
  $('dlg').showModal()}
-const myAv=()=>st.alerts.filter(a=>a.kind==='fim'&&(a.para||[]).includes(st.me)&&!(a.lidos||{})[st.me]);
+const myAv=()=>st.alerts.filter(a=>(a.kind==='fim'||a.kind==='cm')&&(a.para||[]).includes(st.me)&&!(a.lidos||{})[st.me]);
 function avCard(){const L=myAv();if(!L.length)return'';
- return `<section class="panel" style="margin-bottom:14px"><h2>Avisos <span class="cnt">${L.length}</span></h2><ul class="dl">${L.map(a=>`<li><span>${a.ok===false?'🔕':'✅'} <b>${esc(fn1(a.by))}</b> encerrou o alerta P1 “${esc(a.t)}” · ${a.ok===false?'alerta retirado, tarefa continua aberta':'resolvido'}<br><span class="meta">${br(a.d)} às ${hm(a.at)}</span></span><button class="b sm" data-avok="${esc(a.id)}">Ok</button></li>`).join('')}</ul>
+ return `<section class="panel" style="margin-bottom:14px"><h2>Avisos <span class="cnt">${L.length}</span></h2><ul class="dl">${L.map(a=>a.kind==='cm'?`<li><span>💬 <b>${esc(fn1(a.by))}</b> comentou em “${esc(a.t)}”<br>${esc(a.x)}<br><span class="meta">${br(a.d)} às ${hm(a.at)}</span></span><span style="display:flex;gap:6px">${tk(a.tid)?`<button class="b sm" data-ed="${esc(a.tid)}">Abrir</button>`:''}<button class="b sm" data-avok="${esc(a.id)}">Ok</button></span></li>`:`<li><span>${a.ok===false?'🔕':'✅'} <b>${esc(fn1(a.by))}</b> encerrou o alerta P1 “${esc(a.t)}” · ${a.ok===false?'alerta retirado, tarefa continua aberta':'resolvido'}<br><span class="meta">${br(a.d)} às ${hm(a.at)}</span></span><button class="b sm" data-avok="${esc(a.id)}">Ok</button></li>`).join('')}</ul>
  ${L.length>1?'<div class="ft" style="justify-content:flex-start"><button class="b sm" data-avok="*">Marcar todos como vistos</button></div>':''}</section>`}
 const APPURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
 const waP1=a=>{const t=tk(a.tid);if(!t)return'#';const txt=`🚨 *ALERTA P1 ACIONADO*\n${t.t}\nMotivo: ${a.why}\nResponsável: ${pp(t.p).n}\nAcionado por ${pp(a.by).n} às ${hm(a.at)} (${br(a.d||TODAY)})\nDê “Ciente” no app${APPURL()?': '+APPURL():'.'}`;return 'https://wa.me/?text='+encodeURIComponent(txt)};
@@ -585,6 +604,23 @@ const WD=d=>{const w=dow(d);return w>=1&&w<=5};
 function wdBetween(a,b){let n=0,d=a;while(d<b){d=add(d,1);if(WD(d))n++}return n}
 const lastEvo=t=>(t.evo&&t.evo.length)?t.evo[t.evo.length-1]:null;
 const pctOf=t=>t.st==='ok'?100:(t.pct||0);
+// Etiquetas, checklist, links, apoio, comentários e modelos (estilo Planner)
+const LBC=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const lbCol=s=>{let h=0;for(const c of String(s).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return LBC[h%LBC.length]};
+const lbChip=s=>`<span class="lb" style="--lb:${lbCol(s)}">${esc(s)}</span>`;
+const lbList=()=>[...new Set(st.tasks.flatMap(t=>t.lb||[]))].sort((a,b)=>a.localeCompare(b));
+const lbParse=v=>{const out=[];String(v||'').split(/[,;]/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).forEach(x=>{const ex=lbList().find(y=>y.toLowerCase()===x.toLowerCase())||out.find(y=>y.toLowerCase()===x.toLowerCase());if(!out.includes(ex||x))out.push(ex||x)});return out.slice(0,6)};
+const cmOf=tid=>st.alerts.filter(a=>a.kind==='cm'&&a.tid===tid).sort((a,b)=>(a.ts||0)-(b.ts||0));
+const isAp=(t,p)=>(t.ap||[]).includes(p);
+const canCk=t=>canEditT(t)||isAp(t,st.me);
+const ckPct=t=>{const L=t.ck||[];return L.length?Math.round(L.filter(x=>x.ok).length/L.length*100):null};
+const safeUrl=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)&&x.hostname.includes('.')?x.href:''}catch(e){return''}};
+function ckSync(t){const p=ckPct(t);if(p==null||t.st==='ok')return;t.pct=p;if(t.st==='ni'&&p>0)t.st='ea';
+ t.evo=t.evo||[];const le=t.evo[t.evo.length-1];
+ if(le&&le.ck&&le.d===TODAY){le.pct=p;le.m=st.now;le.by=st.me}else t.evo.push({id:uid('v'),d:TODAY,m:st.now,pct:p,h:0,c:'Checklist atualizado',by:st.me,ck:1})}
+function cmAdd(t,x){const para=[...new Set([t.p,...(t.ap||[]),...cmOf(t.id).map(c=>c.by)])].filter(p=>p&&p!==st.me);
+ st.alerts.unshift({id:uid('c'),kind:'cm',tid:t.id,t:t.t,by:st.me,x,d:TODAY,at:st.now,ts:Date.now(),para,lidos:{}})}
+function cmRead(tid){let ch=0;cmOf(tid).forEach(c=>{if((c.para||[]).includes(st.me)&&!(c.lidos||{})[st.me]){c.lidos=c.lidos||{};c.lidos[st.me]=Date.now();ch=1}});return ch}
 const spentH=t=>sumH(st.logs.filter(l=>l.tid===t.id));
 const startOf=t=>t.start||(t.evo&&t.evo[0]&&t.evo[0].d)||null;
 function sitOf(t){if(t.st==='ok')return'ok';if(t.due&&t.due<TODAY)return'late';
@@ -662,9 +698,9 @@ function evoForm(id){const t=tk(id);if(!t)return;const f=$('frm'),d=$('dlg');if(
   save();d.close();render();toast(msg)};
  d.showModal()}
 function actCard(t){const k=sitOf(t),le=lastEvo(t),p=pctOf(t);
- return `<li class="ac"><div style="flex:1;min-width:0"><div>${chip(t.pr)}<b>${esc(t.t)}</b> ${k!=='ritmo'?sitChip(k):''}</div>
+ return `<li class="ac"><div style="flex:1;min-width:0"><div>${chip(t.pr)}<b>${esc(t.t)}</b> ${k!=='ritmo'?sitChip(k):''}</div>${(t.lb||[]).length?`<div>${t.lb.map(lbChip).join('')}</div>`:''}
  <div class="pg" title="${p}% concluído"><i style="width:${p}%"></i></div>
- <div class="meta">${p}% · ${t.due?`prazo ${br(t.due)}`:'sem prazo'} · faltam ${h1(t.h)} h${t.sl.some(futB)?` · próximo: ${(b=>(b.d===TODAY?'hoje':br(b.d))+' '+hm(b.s))(t.sl.filter(futB).sort((a,b)=>a.d.localeCompare(b.d)||a.s-b.s)[0])}`:' · <b>sem horário</b>'}</div>
+ <div class="meta">${p}%${(t.ck||[]).length?` · ☑ ${t.ck.filter(x=>x.ok).length}/${t.ck.length}`:''} · ${t.due?`prazo ${br(t.due)}`:'sem prazo'} · faltam ${h1(t.h)} h${t.sl.some(futB)?` · próximo: ${(b=>(b.d===TODAY?'hoje':br(b.d))+' '+hm(b.s))(t.sl.filter(futB).sort((a,b)=>a.d.localeCompare(b.d)||a.s-b.s)[0])}`:' · <b>sem horário</b>'}</div>
  ${le&&le.c?`<div class="meta">“${esc(le.c)}” · ${br(le.d)}</div>`:''}${le&&le.imp?`<div class="meta" style="color:var(--amber)">Impedimento: ${esc(le.imp)}</div>`:''}</div>
  <div class="acb"><button class="b sm" data-evo="${t.id}">📈 Evolução</button><button class="b sm" data-fit="${t.id}">Encaixar hoje</button></div></li>`}
 function vHoje(){
@@ -698,6 +734,7 @@ function vHoje(){
    <p class="meta" style="margin-top:8px">Apontado hoje: ${fH(sumH(st.logs.filter(l=>l.p===me&&l.d===TODAY)))}</p>
   </section>
  </div>
+ ${(L=>L.length?`<section class="panel"><h2>Apoio em</h2><p class="meta" style="margin-top:-6px">Tarefas de outras pessoas em que você é apoio.</p><ul class="dl">${L.map(t=>`<li><span>${chip(t.pr)}<b>${esc(t.t)}</b><br><span class="meta">de ${esc(fn1(t.p))} · ${pctOf(t)}%${t.due?' · prazo '+br(t.due):''}${(t.ck||[]).length?` · ☑ ${t.ck.filter(x=>x.ok).length}/${t.ck.length}`:''}</span></span><button class="b sm" data-ed="${t.id}">Abrir</button></li>`).join('')}</ul></section>`:'')(st.tasks.filter(t=>t.st!=='ok'&&t.p!==me&&isAp(t,me)))}
  ${mine.length?`<section class="panel"><h2>Minhas atividades em andamento</h2><p class="meta" style="margin-top:-6px">Registre a evolução e o app encaixa o que falta nos seus horários livres.</p>
   <ul class="acl">${mine.slice().sort((a,b)=>({late:0,risco:1,parada:2,ritmo:3}[sitOf(a)]-{late:0,risco:1,parada:2,ritmo:3}[sitOf(b)])||a.pr-b.pr||(a.due||'9').localeCompare(b.due||'9')).map(actCard).join('')}</ul></section>`:''}`;
 }
@@ -1228,15 +1265,63 @@ function relHead(){const r=st.rep;
  </div>
  <div class="tools"><button class="b pri" data-pdf="1">Exportar PDF</button><button class="b pri" data-xlsx="1">Exportar Excel</button><button class="b" data-copy="1">Copiar resumo para WhatsApp</button>${r.kind==='horas'?'<button class="b" data-log="">+ Apontar horas</button>':''}</div>`}
 
-const TABS=[['hoje','Hoje'],['agenda','Agenda'],['gantt','Gantt'],['conflitos','Conflitos'],['equipe','Equipe'],['relatorio','Relatório']];
+const TABS=[['hoje','Hoje'],['quadro','Quadro'],['agenda','Agenda'],['gantt','Gantt'],['conflitos','Conflitos'],['equipe','Equipe'],['relatorio','Relatório']];
 let curConf=[];
+// ---------- Quadro (Kanban): arraste o cartão pela alça ⠿ para outra coluna
+const KBG=[['st','Status'],['pr','Prioridade'],['p','Responsável'],['proj','Projeto']];
+function kbCols(g,L){
+ if(g==='st')return[['ni','Não iniciada'],['ea','Em andamento'],['ok','Concluída']];
+ if(g==='pr')return[['1','P1 Urgente'],['2','P2 Alta'],['3','P3 Normal']];
+ if(g==='p')return OPS().map(p=>[p.id,p.n]).filter(([id])=>st.kb.w!=='me'||id===st.me||L.some(t=>t.p===id));
+ const pj=[...new Set(L.map(t=>(t.proj||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));return[...pj.map(x=>[x,x]),['','Sem projeto']]}
+const kbKey=(g,t)=>g==='st'?t.st:g==='pr'?String(t.pr):g==='p'?t.p:(t.proj||'').trim();
+function kCard(t){const k=sitOf(t),n=(t.ck||[]).length,ok=(t.ck||[]).filter(x=>x.ok).length,c=cmOf(t.id).length,l=(t.lk||[]).length;
+ return `<div class="kc" data-kc="${t.id}" data-ed="${t.id}" style="border-left-color:${pp(t.p).c}"><span class="kh" aria-hidden="true" title="Arraste para mover">⠿</span>
+ ${(t.lb||[]).length?`<div>${t.lb.map(lbChip).join('')}</div>`:''}<div>${chip(t.pr)}<b>${esc(t.t)}</b></div>
+ <div class="km">${t.due?`prazo ${br(t.due)}`:'sem prazo'}${t.proj?' · '+esc(t.proj):''} ${t.st!=='ok'&&k!=='ritmo'&&k!=='ok'?sitChip(k):''}</div>
+ ${t.st!=='ok'?`<div class="pg" title="${pctOf(t)}%"><i style="width:${pctOf(t)}%"></i></div>`:''}
+ <div class="kf"><span>${avat(t.p,24)}${(t.ap||[]).map(a=>avat(a,20)).join('')}</span><span class="meta">${n?`☑ ${ok}/${n} `:''}${c?`💬 ${c} `:''}${l?`🔗 ${l}`:''}${t.st!=='ok'?` ${pctOf(t)}%`:' ✔'}</span></div></div>`}
+function vQuadro(){const q=st.kb=st.kb||{g:'st',w:'me',lb:''};
+ const who=q.w==='me'?[st.me]:q.w==='all'?PEOPLE.map(p=>p.id):[q.w];
+ let L=st.tasks.filter(t=>who.some(p=>t.p===p||isAp(t,p))&&(t.st!=='ok'||(t.done||TODAY)>=add(TODAY,-14)));
+ if(q.lb)L=L.filter(t=>(t.lb||[]).includes(q.lb));
+ const ord={late:0,risco:1,parada:2,ritmo:3,ok:4};L.sort((a,b)=>ord[sitOf(a)]-ord[sitOf(b)]||a.pr-b.pr||(a.due||'9').localeCompare(b.due||'9'));
+ const cols=kbCols(q.g,L),lbs=lbList();
+ return `<div class="kbar"><select class="b" data-kq="w" aria-label="De quem">${[['me','Minhas (inclui apoio)'],['all','Todo o time'],...PEOPLE.filter(p=>p.id!==st.me).map(p=>[p.id,p.n])].map(([v,l])=>`<option value="${v}" ${q.w===v?'selected':''}>${esc(l)}</option>`).join('')}</select>
+ <select class="b" data-kq="g" aria-label="Agrupar por">${KBG.map(([v,l])=>`<option value="${v}" ${q.g===v?'selected':''}>Colunas: ${l}</option>`).join('')}</select>
+ ${lbs.length?`<select class="b" data-kq="lb" aria-label="Etiqueta"><option value="">Todas as etiquetas</option>${lbs.map(x=>`<option ${q.lb===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`:''}
+ <button class="b pri" data-new="1">+ Nova tarefa</button></div>
+ <p class="meta" style="margin:-4px 0 8px">Toque no cartão para abrir. Para mover, segure a alça ⠿ e arraste para outra coluna. Concluídas aparecem por 14 dias.</p>
+ <div class="kbd">${cols.map(([v,l])=>{const C=L.filter(t=>kbKey(q.g,t)===v);return `<section class="kcol" data-kcol="${esc(v)}"><h3><span>${esc(l)}</span><span class="meta">${C.length}</span></h3>${C.map(kCard).join('')||'<p class="empty" style="margin:8px 4px">Arraste cartões para cá.</p>'}</section>`}).join('')}</div>`}
+function kbMove(id,v){const t=tk(id),g=(st.kb||{}).g||'st';if(!t)return;if(kbKey(g,t)===v)return;
+ if(g==='p'){if(!ADM()){toast('Só administrador passa a tarefa para outra pessoa. Use “Sugerir” na tarefa.');return}t.p=v;t.sl=[];t.ap=(t.ap||[]).filter(x=>x!==v);save();render();toast(`Tarefa passada para ${fn1(v)} · sem horário reservado (use “Encaixar”)`);return}
+ if(!canEditT(t)){toast(`Só ${fn1(t.p)} ou um administrador mudam esta tarefa`);return}
+ if(g==='st'&&v==='ok'){edit(t.id);$('fx').value='ok';$('fx').dispatchEvent(new Event('change',{bubbles:true}));toast('Informe quando foi feita e toque em Salvar');return}
+ if(g==='st'){t.st=v;if(v!=='ok')t.done=null}else if(g==='pr')t.pr=Number(v);else t.proj=v;
+ save();render();toast('Tarefa movida')}
+let KD=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.kh');if(!h||e.button>0)return;const c=h.closest('[data-kc]');if(!c)return;e.preventDefault();
+ const r=c.getBoundingClientRect(),gh=c.cloneNode(true);gh.classList.add('kg');gh.style.width=r.width+'px';document.body.appendChild(gh);
+ KD={id:c.dataset.kc,gh,c,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:0};c.classList.add('kdrag');kMove(e)});
+const kColAt=(x,y)=>document.elementFromPoint(x,y)?.closest('[data-kcol]');
+function kMove(e){if(!KD)return;KD.moved=1;KD.gh.style.transform=`translate(${e.clientX-KD.dx}px,${e.clientY-KD.dy}px)`;
+ const col=kColAt(e.clientX,e.clientY);document.querySelectorAll('.kover').forEach(x=>x!==col&&x.classList.remove('kover'));if(col)col.classList.add('kover');
+ const bd=document.querySelector('.kbd');if(bd){const r=bd.getBoundingClientRect();if(e.clientX>r.right-40)bd.scrollLeft+=14;else if(e.clientX<r.left+40)bd.scrollLeft-=14}
+ if(e.clientY>innerHeight-50)scrollBy(0,14);else if(e.clientY<50)scrollBy(0,-14)}
+document.addEventListener('pointermove',e=>{if(KD){e.preventDefault();kMove(e)}},{passive:false});
+const kEnd=(e,ok)=>{if(!KD)return;const d=KD;KD=null;d.gh.remove();d.c.classList.remove('kdrag');document.querySelectorAll('.kover').forEach(x=>x.classList.remove('kover'));
+ const col=ok&&kColAt(e.clientX,e.clientY);if(col)kbMove(d.id,col.dataset.kcol);kSup=Date.now()};
+let kSup=0;
+document.addEventListener('pointerup',e=>kEnd(e,true));document.addEventListener('pointercancel',e=>kEnd(e,false));
+document.addEventListener('change',e=>{const q=e.target.dataset&&e.target.dataset.kq;if(!q)return;st.kb[q]=e.target.value;if(q==='g'&&e.target.value==='p'&&st.kb.w==='me')st.kb.w='all';save();render()});
+
 function render(){applyTeam();applyTipos();
  if(!TABS.some(t=>t[0]===st.tab))st.tab='hoje';
  const nc=conflicts(st.me).filter(c=>c.sev==='alta').length;
  $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${st.tab===k}" data-tab="${k}">${l}${k==='conflitos'&&nc?`<span class="cnt">${nc}</span>`:''}${k==='hoje'&&(st.sug.some(x=>x.p===st.me&&!x.rec)||myAv().length)?`<span class="cnt">${st.sug.filter(x=>x.p===st.me&&!x.rec).length+myAv().length}</span>`:''}</button>`).join('');
  $('me').innerHTML=PEOPLE.map(p=>`<option value="${p.id}" ${p.id===st.me?'selected':''}>${esc(p.n)}</option>`).join('');
  curConf=st.view==='me'?conflicts(st.me):allConf();
- const v={hoje:vHoje,agenda:vAgenda,gantt:vGantt,conflitos:vConf,equipe:vEquipe,relatorio:vRel}[st.tab]();
+ const v={hoje:vHoje,quadro:vQuadro,agenda:vAgenda,gantt:vGantt,conflitos:vConf,equipe:vEquipe,relatorio:vRel}[st.tab]();
  $('main').innerHTML=andon()+v+`<p class="foot">${LIVE?Sync.footer():`Protótipo com dados de exemplo; as mudanças ficam só neste navegador. Compromissos e tarefas são criados no próprio app. Troque “Celular de” para ver o app como cada pessoa do time. <button class="b sm" data-reset="1">Restaurar exemplo</button>`} <button class="b sm" id="inst" ${instEv?"":"hidden"}>Instalar app</button> <button class="b sm" data-news="1">Versão ${APP_VER} · novidades</button></p>`;
  if(location.hash.slice(1)!==st.tab)history.replaceState(null,'','#'+st.tab);
 }
@@ -1246,6 +1331,7 @@ function edit(id,isNew){
  const f=$('frm');
  f.innerHTML=`<h2>${t?'Editar tarefa':'Novo item'}</h2>
  ${t?'':`<div class="f"><span>Tipo</span><div class="seg" role="group"><button type="button" data-k="task" aria-pressed="true">Tarefa</button><button type="button" data-k="ev" aria-pressed="false">Compromisso</button></div></div>`}
+ ${!t&&(st.mods||[]).length?`<div class="onlyT addr" style="align-items:end;margin-bottom:8px"><label class="f" for="fmd" style="flex:1;margin:0">Usar modelo<select id="fmd"><option value="">— nenhum —</option>${st.mods.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(m=>`<option value="${esc(m.id)}">${esc(m.n)}</option>`).join('')}</select></label><button type="button" class="b sm" id="fmd-x" hidden>Excluir modelo</button></div>`:''}
  <label class="f" for="ft">Título<input id="ft" required value="${esc(t?t.t:'')}" placeholder="Ex.: 8D 021/26 – Revisar dispositivo"></label>
  <div class="g2 onlyT"><label class="f" for="fp">Responsável<select id="fp">${PEOPLE.map(p=>`<option value="${p.id}" ${(t?t.p:st.me)===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label>
  <label class="f" for="fr">Prioridade<select id="fr">${[1,2,3].map(n=>`<option value="${n}" ${(t?t.pr:2)===n?'selected':''}>P${n} ${['','Urgente','Alta','Normal'][n]}</option>`).join('')}</select></label></div>
@@ -1264,18 +1350,49 @@ function edit(id,isNew){
  <div class="onlyE" hidden><label class="f" for="ed">Data<input id="ed" type="date" value="${TODAY}"></label><div class="g2"><label class="f" for="es">Das${tSel('es','14:00','Das')}</label><label class="f" for="ee">Até${tSel('ee','15:00','Até')}</label></div>
  <div class="g2"><label class="f" for="er">Repetir<select id="er"><option value="n">Não repete</option><option value="dia">Diário (todos os dias)</option><option value="du">Todo dia útil (seg–sex)</option><option value="sem">Semanal</option><option value="qz">Quinzenal (a cada 2 semanas)</option><option value="mes">Mensal (mesmo dia do mês)</option></select></label><label class="f" for="eu">Repetir até<input id="eu" type="date" value="${add(TODAY,90)}"></label></div>
  <div class="f"><span>Participantes</span><div class="ck">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${p.id===st.me?'checked':''}>${esc(p.n.split(' ')[0])}</label>`).join('')}</div></div></div>
+ <details class="onlyT dt" id="fdt" ${t&&((t.ck||[]).length||(t.lk||[]).length||(t.lb||[]).length||(t.ap||[]).length||cmOf(t.id).length)?'open':''}><summary>Checklist, etiquetas, links, apoio${t?' e comentários':''}</summary>
+  <div class="f"><span>Checklist <span class="meta" id="ckp"></span></span><ul class="ckl" id="fck"></ul><div class="addr"><input id="fck-n" placeholder="Novo item do checklist" aria-label="Novo item do checklist"><button type="button" class="b sm" data-ckadd="1">+ Item</button></div></div>
+  <label class="f" for="flb">Etiquetas <span class="meta">(separe por vírgula)</span><input id="flb" list="flb-l" autocomplete="off" value="${esc((t?.lb||[]).join(', '))}" placeholder="Ex.: Cliente, Segurança"><datalist id="flb-l">${lbList().map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
+  <div class="f"><span>Apoio <span class="meta">(outras pessoas que ajudam; o responsável continua sendo o dono)</span></span><div class="ck" id="fap">${PEOPLE.map(p=>`<label><input type="checkbox" value="${p.id}" ${(t?.ap||[]).includes(p.id)?'checked':''}>${esc(fn1(p.id))}</label>`).join('')}</div></div>
+  <div class="f"><span>Links <span class="meta">(planilha, desenho, 8D, pasta…)</span></span><ul class="lkl" id="flk"></ul><div class="addr"><input id="flk-u" inputmode="url" placeholder="Cole o link" aria-label="Link"><input id="flk-n" placeholder="Nome (opcional)" aria-label="Nome do link"><button type="button" class="b sm" data-lkadd="1">+ Link</button></div></div>
+  ${t?`<div class="f"><span>Comentários</span><div id="fcm"></div><div class="addr"><input id="fcm-x" placeholder="Escreva um comentário" aria-label="Comentário" maxlength="500"><button type="button" class="b sm pri" data-cmadd="1">Enviar</button></div></div>`:''}
+  ${t&&canEditT(t)?'<div class="ft" style="justify-content:flex-start;margin-top:6px"><button type="button" class="b sm" data-mdsv="1">Salvar como modelo</button></div>':''}
+ </details>
  <div class="ft">${t?`${canEditT(t)?'<button type="button" class="b" data-del="1" style="color:var(--red)">Excluir</button>':''}<button type="button" class="b" data-log="${t.id}">Apontar horas</button>${t.st!=='ok'&&canEditT(t)?`<button type="button" class="b" data-evo="${t.id}">📈 Evolução</button>`:''}`:''}<button type="button" class="b" data-x="1">${t&&!canEditT(t)?'Fechar':'Cancelar'}</button>${t&&!canEditT(t)?'':'<button class="b pri" type="submit" id="fok">Salvar</button>'}</div>`;
  let kind='task';
  const sugMode=()=>{const np=$('fp').value;return kind==='task'&&np!==st.me&&!(t&&t.p===np)&&(!ADM()||!!$('fsgk')?.checked)};
  const upd=()=>{$('fdone').hidden=kind!=='task'||$('fx').value!=='ok';$('fqw').hidden=kind!=='task'||$('fx').value==='ok'||sugMode()||(t&&!canEditT(t));const np=$('fp').value,other=kind==='task'&&np!==st.me&&!(t&&t.p===np);if($('fsgw'))$('fsgw').hidden=!other;$('fsg').hidden=!sugMode();if($('fok'))$('fok').textContent=sugMode()?`Enviar sugestão a ${fn1(np)}`:'Salvar'};
  f.onchange=e=>{if(['fp','fsgk','fx'].includes(e.target.id))upd();if(['fdi','fde'].includes(e.target.id)){const d=(toM($('fde').value)-toM($('fdi').value))/60;if(d>0)$('fh').value=d}};
  upd();
- if(t&&!canEditT(t))f.querySelectorAll('input,select').forEach(x=>x.disabled=true);
+ if(t&&!canEditT(t)){f.querySelectorAll('input,select').forEach(x=>x.disabled=true);f.querySelectorAll('[data-lkadd],[data-lkdel]').forEach(x=>x.hidden=true)}
+ // checklist e links: tarefa existente grava na hora (checklist) / no Salvar (links); tarefa nova guarda tudo no Salvar
+ const T=()=>t?(tk(t.id)||t):null;let CK=(t?.ck||[]).map(x=>({...x})),LK=(t?.lk||[]).map(x=>({...x}));const ckLive=!!t&&canCk(t);
+ const ckDraw=()=>{const L=ckLive?(T().ck||[]):CK,ro=t&&!canCk(t);$('fck').innerHTML=L.map(x=>`<li class="${x.ok?'ok':''}"><input type="checkbox" data-cki="${x.id}" ${x.ok?'checked':''} ${ro?'disabled':''} aria-label="${esc(x.x)}"><span>${esc(x.x)}</span>${ro?'':`<button type="button" class="xbtn" data-ckdel="${x.id}" aria-label="Remover item">✕</button>`}</li>`).join('')||'<li class="meta">Nenhum item ainda.</li>';
+  $('ckp').textContent=L.length?`${L.filter(x=>x.ok).length}/${L.length} · ${Math.round(L.filter(x=>x.ok).length/L.length*100)}%`:'';$('fck-n').disabled=!!ro;f.querySelector('[data-ckadd]').hidden=!!ro};
+ const lkDraw=()=>{const ro=t&&!canEditT(t);$('flk').innerHTML=LK.map((x,i)=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(x.n||x.u)}</a>${ro?'':`<button type="button" class="xbtn" data-lkdel="${i}" aria-label="Remover link">✕</button>`}</li>`).join('')||'<li class="meta">Nenhum link.</li>'};
+ const cmDraw=()=>{if(!$('fcm'))return;const L=cmOf(t.id);$('fcm').innerHTML=L.map(c=>`<div class="cmx"><b>${esc(fn1(c.by))}:</b> ${esc(c.x)}<div class="meta">${br(c.d)} às ${hm(c.at)}${c.by===st.me?` · <button type="button" class="xbtn" style="font-size:12px;min-height:0" data-cmdel="${esc(c.id)}">apagar</button>`:''}</div></div>`).join('')||'<p class="meta">Nenhum comentário ainda.</p>'};
+ const ckOp=fn=>{if(ckLive){const o=T();o.ck=o.ck||[];fn(o.ck);ckSync(o);save();if(canEditT(o)&&o.st==='ea'&&$('fx').value==='ni')$('fx').value='ea'}else fn(CK);ckDraw()};
+ ckDraw();lkDraw();if(t){cmDraw();if(cmRead(t.id))save();$('fcm-x').disabled=false;$('fcm-x').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.querySelector('[data-cmadd]').click()}}}
+ $('fck-n').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.querySelector('[data-ckadd]').click()}};
+ if($('fmd')){$('fmd').onchange=()=>{const m=st.mods.find(x=>x.id===$('fmd').value);$('fmd-x').hidden=!m||!(ADM()||m.by===st.me);if(!m)return;
+  $('ft').value=m.t||'';$('fr').value=String(m.pr||2);$('fh').value=m.h||4;$('fj').value=m.proj||'';if(TIPOS.some(x=>x[0]===m.tipo))$('fy').value=m.tipo;$('flb').value=(m.lb||[]).join(', ');
+  CK=(m.ck||[]).map(x=>({id:uid('k'),x,ok:false}));LK=(m.lk||[]).map(x=>({...x}));ckDraw();lkDraw();if(CK.length||LK.length||(m.lb||[]).length)$('fdt').open=true;toast(`Modelo “${m.n}” aplicado`)};
+  $('fmd-x').onclick=()=>{const m=st.mods.find(x=>x.id===$('fmd').value);if(!m||!confirm(`Excluir o modelo “${m.n}” para todo o time?`))return;st.mods=st.mods.filter(x=>x!==m);save();$('fmd').querySelector(`option[value="${CSS.escape(m.id)}"]`)?.remove();$('fmd').value='';$('fmd-x').hidden=true;toast('Modelo excluído')}}
+ f.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
+  if(g('[data-ckadd]')){const v=$('fck-n').value.trim();if(!v)return;ckOp(L=>L.push({id:uid('k'),x:v.slice(0,200),ok:false}));$('fck-n').value='';$('fck-n').focus()}
+  else if(x=g('[data-ckdel]'))ckOp(L=>{const i=L.findIndex(y=>y.id===x.dataset.ckdel);if(i>=0)L.splice(i,1)});
+  else if(g('[data-lkadd]')){const u=safeUrl($('flk-u').value);if(!u){toast('Cole um link válido (ex.: https://…)');return}LK.push({u,n:$('flk-n').value.trim().slice(0,80)});$('flk-u').value='';$('flk-n').value='';lkDraw()}
+  else if(x=g('[data-lkdel]')){LK.splice(Number(x.dataset.lkdel),1);lkDraw()}
+  else if(g('[data-cmadd]')){const v=$('fcm-x').value.trim();if(!v)return;cmAdd(T(),v.slice(0,500));save();$('fcm-x').value='';cmDraw();toast('Comentário enviado')}
+  else if(x=g('[data-cmdel]')){st.alerts=st.alerts.filter(a=>a.id!==x.dataset.cmdel);save();cmDraw()}
+  else if(g('[data-mdsv]')){const o=T();const n=prompt('Nome do modelo (ex.: Abertura de 8D)',o.t);if(!n||!n.trim())return;
+   st.mods=[...(st.mods||[]),{id:'mod-'+uid('m'),n:n.trim().slice(0,60),t:$('ft').value.trim(),pr:Number($('fr').value),h:Math.max(.5,Number($('fh').value)||1),proj:$('fj').value.trim(),tipo:tipoVal('fy')||o.tipo,lb:lbParse($('flb').value),ck:(o.ck||[]).map(y=>y.x),lk:LK.map(y=>({...y})),by:st.me}];save();toast(`Modelo “${n.trim()}” salvo para o time`)}});
+ f.addEventListener('change',e=>{const x=e.target.closest('[data-cki]');if(!x)return;ckOp(L=>{const it=L.find(y=>y.id===x.dataset.cki);if(it)it.ok=x.checked});const o=T();if(o&&ckLive&&ckPct(o)===100&&o.st!=='ok')toast('Checklist completo! Quando quiser, mude o status para Concluída.')});
  f.onclick=e=>{const k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;f.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b===k));f.querySelectorAll('.onlyT').forEach(x=>x.hidden=kind!=='task');f.querySelector('.onlyE').hidden=kind!=='ev';upd()}
   if(e.target.closest('[data-x]'))$('dlg').close();
-  if(e.target.closest('[data-del]')&&canEditT(t)){st.tasks=st.tasks.filter(x=>x!==t);save();$('dlg').close();render();toast('Tarefa excluída')}};
+  if(e.target.closest('[data-del]')&&canEditT(t)){st.tasks=st.tasks.filter(x=>x.id!==t.id);save();$('dlg').close();render();toast('Tarefa excluída')}};
  f.onsubmit=e=>{e.preventDefault();const v=x=>x==='fy'?FY:$(x).value.trim();if(!$('ft').value.trim())return;const FY=tipoVal('fy');if(!FY){toast('Digite o nome do novo tipo de atividade');return}
-  if(kind==='ev'){const who=[...f.querySelectorAll('.ck input:checked')].map(i=>i.value);const s=toM(v('es')||'14:00'),en=toM(v('ee')||'15:00');
+  if(kind==='ev'){const who=[...f.querySelectorAll('.onlyE .ck input:checked')].map(i=>i.value);const s=toM(v('es')||'14:00'),en=toM(v('ee')||'15:00');
    if(!who.length||en<=s){toast('Escolha participantes e um horário válido');return}
    const d0=v('ed')||TODAY,rp=v('er'),base={s,e:en,t:v('ft'),who,src:'app',tipo:v('fy')};
    const nev=[];
@@ -1287,8 +1404,9 @@ function edit(id,isNew){
   else{if(t&&!canEditT(t))return;
    if(sugMode()){const np=v('fp');st.sug.push({id:uid('s'),t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:'ni',proj:projNorm(v('fj')),tipo:v('fy'),sl:[],dep:t?t.dep||null:null,by:st.me,em:TODAY,nota:v('fn'),from:t?t.id:null});
     save();$('dlg').close();render();toast(`Sugestão enviada para ${fn1(np)}${t?' · a tarefa continua com você até ela aceitar':''}`);return}
-   const o=t||{id:uid('t'),sl:[],dep:null,by:st.me};const np=v('fp');const was=t?t.st:null;if(t&&t.p!==np)o.sl=[];
-   Object.assign(o,{t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:v('fx'),proj:projNorm(v('fj')),tipo:v('fy')});o.done=o.st==='ok'?(o.done||TODAY):null;
+   const o=t?(tk(t.id)||t):{id:uid('t'),sl:[],dep:null,by:st.me};const np=v('fp');const was=t?t.st:null;if(t&&t.p!==np)o.sl=[];
+   Object.assign(o,{t:v('ft'),p:np,pr:Number(v('fr')),start:v('fs')||null,due:v('fd')||null,h:Math.max(.5,Number(v('fh'))||1),st:v('fx'),proj:projNorm(v('fj')),tipo:v('fy')});
+   o.lb=lbParse($('flb').value);o.ap=[...f.querySelectorAll('#fap input:checked')].map(i=>i.value).filter(x=>x!==np);o.lk=LK;if(!t){o.ck=CK;if(CK.length)ckSync(o)}o.done=o.st==='ok'?(o.done||TODAY):null;
    if(o.st==='ok'){const d=$('fdd').value||TODAY,a=toM($('fdi').value),b=toM($('fde').value);
     if(b<=a){toast('O término precisa ser depois do início');return}
     if(d>TODAY){toast('A data em que foi feita não pode ser no futuro');return}
@@ -1356,7 +1474,7 @@ document.addEventListener('click',e=>{
  else if(x=g('[data-tick]')){const a=st.alerts.find(a=>a.id===x.dataset.tick);a.mins+=15;st.now+=15;save();render()}
  else if(x=g('[data-plan]'))plan(x.dataset.plan);
  else if(x=g('[data-new]'))edit(null,true);
- else if(x=g('[data-ed]'))edit(x.dataset.ed);
+ else if(x=g('[data-ed]')){if(!(x.dataset.kc&&(Date.now()-kSup<400||e.target.closest('.kh'))))edit(x.dataset.ed)}
  else if(x=g('[data-ev]'))editEv(x.dataset.ev);
  else if(x=g('[data-wk]')){st.week+=Number(x.dataset.wk);render()}
  else if(x=g('[data-vw]')){st.view=x.dataset.vw;render()}
@@ -1391,7 +1509,7 @@ const Sync=(()=>{
  const V='10.12.2',CDN=`https://www.gstatic.com/firebasejs/${V}/`;
  const COLS={tasks:'tarefas',ev:'eventos',abs:'ausencias',alerts:'alertas',logs:'apontamentos',groups:'grupos'};
  // o expediente vai junto na coleção 'grupos' (docs 'exp-<id>' com exp:1), que as regras já liberam
- const rows=k=>k==='tasks'?[...st.tasks,...(st.sug||[]).map(x=>({...x,sug:1}))]:k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d})),...(st.team||[]).map((x,i)=>({...x,id:'pes-'+x.id,pes:1,o:i})),...(st.toks||[]),...(st.tipos||[]).map(x=>({...x,tip:1}))];
+ const rows=k=>k==='tasks'?[...st.tasks,...(st.sug||[]).map(x=>({...x,sug:1}))]:k!=='groups'?(st[k]||[]):[...(st.groups||[]),...(st.exp||[]).map(x=>({id:'exp-'+x.id,exp:1,d:x.d})),...(st.team||[]).map((x,i)=>({...x,id:'pes-'+x.id,pes:1,o:i})),...(st.toks||[]),...(st.tipos||[]).map(x=>({...x,tip:1})),...(st.mods||[]).map(x=>({...x,mod:1}))];
  let fb=null,user=null,member=null,synced={},ready=new Set(),pend=0,online=navigator.onLine,subs=[],rt=null,err='';
  const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v??null);
  const clean=x=>JSON.parse(JSON.stringify(x));
@@ -1459,7 +1577,7 @@ const Sync=(()=>{
   for(const [k,c] of Object.entries(COLS)){
    subs.push(fb.F.onSnapshot(fb.F.collection(fb.db,c),{includeMetadataChanges:true},sn=>{
     const docs=sn.docs.map(d=>({...d.data(),id:d.id}));
-    if(k==='groups'){st.toks=docs.filter(x=>x.tok);st.tipos=docs.filter(x=>x.tip).map(({tip,...x})=>x);applyTipos();const g=docs.filter(x=>!x.exp&&!x.pes&&!x.tok&&!x.tip);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}));st.team=docs.filter(x=>x.pes).map(({pes,id,...x})=>({...x,id:id.slice(4)})).sort((a,b)=>(a.o??99)-(b.o??99));applyTeam()}else if(k==='tasks'){st.tasks=docs.filter(x=>!x.sug);st.sug=docs.filter(x=>x.sug).map(({sug,...x})=>x)}else st[k]=docs;
+    if(k==='groups'){st.toks=docs.filter(x=>x.tok);st.tipos=docs.filter(x=>x.tip).map(({tip,...x})=>x);st.mods=docs.filter(x=>x.mod).map(({mod,...x})=>x);applyTipos();const g=docs.filter(x=>!x.exp&&!x.pes&&!x.tok&&!x.tip&&!x.mod);st.groups=g.length?g:GRP0.map(g=>({...g,m:[...g.m]}));st.exp=docs.filter(x=>x.exp).map(x=>({id:x.id.slice(4),d:x.d||{}}));st.team=docs.filter(x=>x.pes).map(({pes,id,...x})=>({...x,id:id.slice(4)})).sort((a,b)=>(a.o??99)-(b.o??99));applyTeam()}else if(k==='tasks'){st.tasks=docs.filter(x=>!x.sug);st.sug=docs.filter(x=>x.sug).map(({sug,...x})=>x)}else st[k]=docs;
     synced[k]=new Map(docs.map(x=>[x.id,stab(x)]));
     if(!sn.metadata.fromCache)ready.add(k);pend=sn.metadata.hasPendingWrites?1:0;later()},
     x=>{err=em(x);later()}));
